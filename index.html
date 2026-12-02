@@ -4405,7 +4405,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v125</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -5461,7 +5461,7 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
   function hm(ms){var m=Math.floor(ms/60000);return Math.floor(m/60)+':'+((m%60)<10?'0':'')+(m%60);}
   window.workRunning=function(){return !!wstate().run;};
   function brkLine(){var b=null;try{b=window.lockBreakState?lockBreakState():null;}catch(e){}if(!b)return '';
-    if(b.on){var m=Math.max(0,Math.ceil((b.until-Date.now())/60000));return '<div class="fl-s" style="margin-top:8px;color:var(--lime)">Break. '+m+' min left.</div>';}
+    if(b.on){var m=Math.max(0,Math.ceil((b.until-Date.now())/60000));return '<div class="fl-s" style="margin-top:8px;color:var(--lime)">Break. '+m+' min left. <button class="fl-edit" style="margin:0 0 0 8px;color:var(--lime)" onclick="lockBreakEnd()">Back to work now</button></div>';}
     return '<button class="fl-edit" style="margin:8px 0 0;color:'+(b.left?'var(--lime)':'#777')+'" onclick="lockBreak()">'+(b.apps?(b.left?'5 min break ('+b.left+' left today)':'No breaks left today'):'Set up your 5 min breaks')+'</button>';}
   function workLive(){var w=wstate();try{
     if(w.run){var el=(w.ms||0)+(Date.now()-w.run),left=Math.max(60000,hoursGoal()*3600000-el);var first='';try{var o=work().filter(function(x){return !x.done;})[0];if(o)first=o.t;}catch(e){}
@@ -6381,7 +6381,7 @@ var COACH_URL='';
       +'1. Open the Shortcuts app, tab Automation, tap the plus.<br>2. Choose App, pick the apps to lock, choose Is Opened and Run Immediately.<br>3. Add the action Check task lock from LADDER.<br>4. Add If: when the result is true, add Open App and choose LADDER.<br>5. Do the same for your AI apps with the action Check think first lock.</div>');
   }
   function breakHTML(){var b=lockBreakState();if(!cfg().tasks)return '';
-    if(b.on)return '<div class="cp-why" style="margin:10px 0 6px;color:var(--lime)">Break. Your break apps are open until '+hhmm(b.until)+'.</div>';
+    if(b.on)return '<div class="cp-why" style="margin:10px 0 6px;color:var(--lime)">Break. Your break apps are open until '+hhmm(b.until)+'.</div><button class="cp-btn" onclick="lockBreakEnd()">BACK TO WORK NOW</button>';
     return '<button class="cp-btn ghost" style="margin-top:10px" onclick="lockBreak()">'+(b.apps?(b.left?'TAKE A '+BREAK_MIN+' MIN BREAK ('+b.left+' LEFT TODAY)':'NO BREAKS LEFT TODAY'):'CHOOSE BREAK APPS FIRST')+'</button>';}
   function glassHTML(s){
     if(!s.c.tasks)return '';
@@ -6389,7 +6389,7 @@ var COACH_URL='';
     if(s.locked){h+='<div class="cp-lab">Emergency</div><div class="cp-why" style="margin:0 0 8px">Break the glass and your apps open for '+GLASS_MIN+' minutes. It costs '+GLASS_KM+' km on your debt, walked for real. Freedom has a price.</div>'
       +'<button class="cp-btn ghost" style="border-color:'+(glassArm?'var(--red)':'rgba(255,45,45,.4)')+';color:var(--red)" onclick="lockGlass()">'+(glassArm?'TAP AGAIN. +'+GLASS_KM+' KM, OPEN '+GLASS_MIN+' MIN':'BREAK THE GLASS')+'</button>';}
     if(glassMsg)h+='<div class="cp-why" style="margin:8px 0 0;color:var(--lime)">'+E(glassMsg)+'</div>';
-    if(s.glass)h+='<button class="cp-btn ghost" onclick="lockGlassTell()">Tell your partner</button>';
+    if(s.glass)h+='<button class="cp-btn" style="margin-top:10px" onclick="lockGlassEnd()">LOCK AGAIN NOW</button><button class="cp-btn ghost" onclick="lockGlassTell()">Tell your partner</button>';
     return h;
   }
   window.lockGlass=function(){
@@ -6403,6 +6403,9 @@ var COACH_URL='';
     nsync();paint();try{if(window.refreshTiles)refreshTiles();}catch(e){}
     setTimeout(function(){glassMsg='';nsync();paint();try{if(window.refreshTiles)refreshTiles();}catch(e){}},GLASS_MIN*60000+2000);
   };
+  /* done with what you needed: close the glass yourself, the km stay */
+  window.lockGlassEnd=function(){var c=cfg();if(Date.now()>=c.glass)return;c.glass=0;put(c);glassMsg='Locked again. Good.';try{if(window.hap)hap('medium');}catch(e){}nsync();paint();try{if(window.refreshTiles)refreshTiles();}catch(e){}try{if(window.floorRender)floorRender();}catch(e){}};
+  window.lockBreakEnd=function(){var c=cfg();if(Date.now()>=c.buntil)return;c.buntil=0;put(c);try{if(window.hap)hap('medium');}catch(e){}nsync();paint();try{if(window.floorRender)floorRender();}catch(e){}};
   window.lockGlassTell=function(){
     var t='I broke the glass on my phone lock today. '+GLASS_KM+' km on my debt. Hold me to it.';
     try{if(navigator.share){navigator.share({text:t}).catch(function(){});return;}}catch(e){}
