@@ -4405,7 +4405,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v127</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v128</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -5453,25 +5453,57 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
     {t:"To do's for today",b:'am',k:'plan'},
     {t:'Brush teeth',b:'pm'},
     {t:'Affirmations and visualize',b:'pm'}];
-  var BLOCKS={am:{k:'Morning',sub:'Easy start'},day:{k:'Day',sub:'Work. Your to dos get done in these hours'},pm:{k:'Evening',sub:'Close it'},sun:{k:'Sunday',sub:'Once a week'}};
-  function hoursGoal(){var h=parseFloat(localStorage.getItem('ladder_work_hours')||'4');return isNaN(h)||h<=0?4:h;}
+  var BLOCKS={am:{k:'Morning',sub:'Easy start'},day:{k:'Day',sub:'Focus blocks of 30 min. Your to dos get done in them'},pm:{k:'Evening',sub:'Close it'},sun:{k:'Sunday',sub:'Once a week'}};
+  /* work is tallied in focus blocks of 30 minutes */
+  var BLOCK=30*60000;
+  function blocksGoal(){var h=parseFloat(localStorage.getItem('ladder_blocks_goal')||'4');return isNaN(h)||h<1?4:Math.round(h);}
+  function hoursGoal(){return blocksGoal()*BLOCK/3600000;}
   function wkey(){return 'ladder_work_'+isoD();}
-  function wstate(){return load(wkey(),{ms:0,run:0});}
-  function workMs(){var w=wstate();return (w.ms||0)+(w.run?Date.now()-w.run:0);}
+  function wstate(){var w=load(wkey(),{ms:0,run:0,n:0});if(w.n==null){w.n=Math.floor((w.ms||0)/BLOCK);w.ms=(w.ms||0)%BLOCK;}return w;}
+  function curMs(){var w=wstate();return (w.ms||0)+(w.run?Date.now()-w.run:0);}
+  function workMs(){var w=wstate();return (w.n||0)*BLOCK+curMs();}
   function hm(ms){var m=Math.floor(ms/60000);return Math.floor(m/60)+':'+((m%60)<10?'0':'')+(m%60);}
+  /* a block is done: tally it, stop the clock, open the phone again */
+  function blockCheck(){var w=wstate();if(!w.run)return false;if(curMs()<BLOCK)return false;w.n=(w.n||0)+1;w.ms=0;w.run=0;save(wkey(),w);
+    try{if(window.hap)hap('success');}catch(e){}workLive();try{if(window.lockRefresh)lockRefresh();}catch(e){}render();try{if(window.focusPaint)focusPaint();}catch(e){}return true;}
+  window.workBlocks=function(){return {n:wstate().n||0,goal:blocksGoal(),run:!!wstate().run,cur:curMs(),block:BLOCK};};
   window.workRunning=function(){return !!wstate().run;};
   function brkLine(){var b=null;try{b=window.lockBreakState?lockBreakState():null;}catch(e){}if(!b||!b.lock)return '';
     var st='display:inline-block;font-family:\'IBM Plex Mono\',monospace;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;padding:8px 12px;border:1px solid ';
     if(b.on){var m=Math.max(0,Math.ceil((b.until-Date.now())/60000));return '<div style="display:flex;justify-content:flex-end;gap:8px;margin:0 0 10px"><span style="'+st+'var(--lime);color:var(--lime)">Phone open · '+m+' min</span><button style="'+st+'var(--lime);background:var(--lime);color:var(--black);cursor:pointer" onclick="lockBreakEnd()">Back to work</button></div>';}
     return '<div style="display:flex;justify-content:flex-end;margin:0 0 10px"><button style="'+st+(b.left?'var(--lime);color:var(--lime)':'#333;color:#666')+';background:none;cursor:pointer" onclick="lockBreak()">'+(b.left?'Open phone 5 min · '+b.left+' left':'No breaks left today')+'</button></div>';}
+  /* full screen focus: while a block runs the app is one big reminder that you are working */
+  var fov=null,fmin=false;
+  function fEl(){if(!fov){fov=document.createElement('div');fov.id='focusOv';fov.style.cssText='position:fixed;inset:0;z-index:2000;background:#050505;display:none;flex-direction:column;justify-content:space-between;padding:calc(28px + env(safe-area-inset-top)) 26px calc(28px + env(safe-area-inset-bottom));color:#f4f0e8';document.body.appendChild(fov);}return fov;}
+  window.focusOpen=function(){fmin=false;focusPaint();};
+  window.focusMin=function(){fmin=true;focusPaint();};
+  window.focusPaint=function(){var o=fEl(),w=wstate();if(!w.run||fmin){o.style.display='none';return;}
+    var first=null;try{first=work().filter(function(x){return !x.done;})[0];}catch(e){}
+    var n=w.n||0,g=blocksGoal(),tal='';for(var i=0;i<Math.max(g,n+1);i++)tal+='<i style="display:inline-block;width:14px;height:30px;margin-right:7px;background:'+(i<n?'var(--lime)':(i===n?'rgba(212,240,0,.35)':'rgba(255,255,255,.1)'))+'"></i>';
+    var b=null;try{b=window.lockBreakState?lockBreakState():null;}catch(e){}
+    var mono="font-family:'IBM Plex Mono',monospace;letter-spacing:.18em;text-transform:uppercase;";
+    o.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><div style="'+mono+'font-size:.7rem;color:var(--lime)">You are working</div><button onclick="focusMin()" style="'+mono+'font-size:.62rem;background:none;border:1px solid #333;color:#888;padding:8px 12px">Routine</button></div>'
+      +'<div><div style="'+mono+'font-size:.75rem;color:#888;margin-bottom:6px">Focus block '+(n+1)+' of '+g+'</div>'
+      +'<div id="focusTime" style="font-family:\'Bebas Neue\',sans-serif;font-size:min(36vw,240px);line-height:.85;color:var(--lime);letter-spacing:.01em">'+hms(BLOCK-curMs())+'</div>'
+      +'<div style="height:4px;background:rgba(255,255,255,.08);margin:18px 0 26px"><div id="focusFill" style="height:100%;background:var(--lime);width:'+Math.min(100,curMs()/BLOCK*100)+'%"></div></div>'
+      +(first?'<div style="'+mono+'font-size:.62rem;color:#888;margin-bottom:8px">Now</div><div style="font-family:\'Bebas Neue\',sans-serif;font-size:2.6rem;line-height:1;margin-bottom:14px">'+esc2(first.t)+'</div><button onclick="focusMin();'+first.tap+'" style="'+mono+'font-size:.62rem;background:none;border:1px solid var(--lime);color:var(--lime);padding:10px 14px">Done, show proof</button>'
+        :'<div style="font-family:\'Bebas Neue\',sans-serif;font-size:2.2rem;line-height:1;color:#888">No to do written. Write one in your routine.</div>')
+      +'<div style="margin-top:26px">'+tal+'</div></div>'
+      +'<div style="display:flex;gap:10px"><button onclick="floorWork()" style="flex:1;'+mono+'font-size:.65rem;background:none;border:1px solid #333;color:#aaa;padding:14px">Pause</button>'
+      +(b&&b.lock?(b.on?'<button onclick="lockBreakEnd()" style="flex:1;'+mono+'font-size:.65rem;background:var(--lime);border:1px solid var(--lime);color:#000;padding:14px">Back to work</button>':'<button onclick="lockBreak()" style="flex:1;'+mono+'font-size:.65rem;background:none;border:1px solid '+(b.left?'var(--lime)':'#333')+';color:'+(b.left?'var(--lime)':'#555')+';padding:14px">'+(b.left?'Phone 5 min · '+b.left:'No breaks left')+'</button>'):'')
+      +'</div>';
+    o.style.display='flex';};
+  window.focusTick=function(){var t=document.getElementById('focusTime');if(t)t.textContent=hms(BLOCK-curMs());var f=document.getElementById('focusFill');if(f)f.style.width=Math.min(100,curMs()/BLOCK*100)+'%';};
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){blockCheck();fmin=false;setTimeout(focusPaint,100);}});
+  setTimeout(function(){try{focusPaint();}catch(e){}},1500);
   /* the timer hub shows work in the Live Activity, like every other timer */
-  window.workInfo=function(){var w=wstate();if(!w.run)return null;var el=(w.ms||0)+(Date.now()-w.run),left=Math.max(60000,hoursGoal()*3600000-el);var first='';try{var o=work().filter(function(x){return !x.done;})[0];if(o)first=o.t;}catch(e){}
-    return {id:'work',title:first?'Work. '+first:'Work',start:Date.now()-el,deadline:Date.now()+left,screen:'s-morning'};};
+  window.workInfo=function(){var w=wstate();if(!w.run)return null;var el=curMs(),left=Math.max(1000,BLOCK-el);var first='';try{var o=work().filter(function(x){return !x.done;})[0];if(o)first=o.t;}catch(e){}
+    return {id:'work',title:'Block '+((w.n||0)+1)+(first?'. '+first:''),start:Date.now()-el,deadline:Date.now()+left,screen:'s-morning'};};
   function workLive(){try{if(window.liveStart)liveStart();}catch(e){}}
-  window.floorWork=function(){var w=wstate();if(w.run){w.ms=(w.ms||0)+(Date.now()-w.run);w.run=0;}else{w.run=Date.now();}save(wkey(),w);render();workLive();try{if(window.lockRefresh)lockRefresh();}catch(e){}try{if(window.hap)hap('medium');}catch(e){}};
+  window.floorWork=function(){var w=wstate();if(w.run){w.ms=(w.ms||0)+(Date.now()-w.run);w.run=0;}else{w.run=Date.now();}save(wkey(),w);render();try{if(window.focusPaint)focusPaint();}catch(e){}workLive();try{if(window.lockRefresh)lockRefresh();}catch(e){}try{if(window.hap)hap('medium');}catch(e){}};
   /* the work clock ticks in the app too */
-  function hms(ms){var t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return h+':'+(m<10?'0':'')+m+':'+(x<10?'0':'')+x;}
-  setInterval(function(){if(!wstate().run)return;var g=hoursGoal()*3600000,ms=workMs();var t=document.getElementById('flWorkTxt');if(t)t.textContent=ms>=g?'+'+hms(ms-g):hms(g-ms);var f=document.getElementById('flWorkFill');if(f)f.style.width=Math.min(100,ms/g*100)+'%';},1000);
+  function hms(ms){var t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return (h?h+':'+(m<10?'0':''):'')+m+':'+(x<10?'0':'')+x;}
+  setInterval(function(){if(!wstate().run)return;if(blockCheck())return;var c=curMs();var t=document.getElementById('flWorkTxt');if(t)t.textContent=hms(BLOCK-c);var f=document.getElementById('flWorkFill');if(f)f.style.width=Math.min(100,c/BLOCK*100)+'%';try{if(window.focusTick)focusTick();}catch(e){}},1000);
   /* the old v120 list is replaced once by the easier routine */
   (function(){try{var it=load(IK,null);if(it&&it.some(function(i){return i.t==='Silence, 3 minutes';})){save(IK,ROUTINE.map(function(x,i){return Object.assign({id:'r'+Date.now()+i,time:'',remind:false},x);}));}}catch(e){}})();
   var BORD={am:0,day:1,pm:2,sun:3};
@@ -5573,7 +5605,7 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
   window.floorRule=function(id){try{if(typeof cycleRule==='function')cycleRule(id);}catch(e){}setTimeout(render,50);};
   /* what holding the floor gets you, and what missing it costs */
   function deal(){var rw='';try{rw=(REWARDS_DAILY[0]&&REWARDS_DAILY[0].title)||'';}catch(e){}
-    return '<div class="fl-deal"><div class="up"><b>+2 POINTS</b>Morning done +1. Work hours and to dos done +1.'+(rw?' '+esc2(rw)+', earned.':'')+'</div><div class="down"><b>MINUS</b>No morning: -1, 5 km. No work: -3, 10 km. Walk or run, no music.</div></div>';}
+    return '<div class="fl-deal"><div class="up"><b>+2 POINTS</b>Morning done +1. Focus blocks and to dos done +1.'+(rw?' '+esc2(rw)+', earned.':'')+'</div><div class="down"><b>MINUS</b>No morning: -1, 5 km. No work: -3, 10 km. Walk or run, no music.</div></div>';}
   function cardHTML(){
     var its=items();
     if(!its||!its.length){
@@ -5585,7 +5617,7 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
     /* special items: wake checks the clock, plan checks itself */
     function done(it){if(it.k==='plan')return planned;if(it.k==='wake'){var v=x[it.id];return typeof v==='string'?v.indexOf('ok')===0:!!v;}return !!x[it.id];}
     var am=list.filter(function(i){return blk(i)==='am';}),amDone=am.filter(done).length;
-    var wms=workMs(),wgoal=hoursGoal()*3600000,wOk=wms>=wgoal,wRun=!!wstate().run;
+    var wst=wstate(),wn=wst.n||0,wgn=blocksGoal(),wOk=wn>=wgn,wRun=!!wst.run,wcur=curMs();
     var amOk=am.length>0&&amDone===am.length,listOk=wk.length>0&&wkDone===wk.length&&wOk;
     /* one thing at a time: the first open item, in order */
     var seq=[];['am','day','pm','sun'].forEach(function(bk){if(bk==='day'){wk.forEach(function(w){seq.push({w:w});});}list.forEach(function(i){if(blk(i)===bk&&bk!=='day')seq.push({i:i});});if(bk==='day')list.forEach(function(i){if(blk(i)==='day')seq.push({i:i});});});
@@ -5601,13 +5633,12 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
       if(bk!=='day'&&!rows.length)return;
       h+='<div class="fl-sec">'+BLOCKS[bk].k+'. '+BLOCKS[bk].sub+(bk==='am'?' · '+amDone+'/'+am.length:'')+(bk==='day'?' · '+wkDone+'/'+wk.length+' to dos':'')+'</div>';
       if(bk==='day'){
-        var pc=Math.min(100,Math.round(wms/wgoal*100));
-        var over=wms>=wgoal;
-        h+='<div class="gtimer'+(wRun?' running':'')+(over?' gt-done':'')+'" style="margin:10px 0 8px"><div class="gtimer-top"><span class="gtimer-label">Work</span><span class="gtimer-target">'+hoursGoal()+'h target</span></div>'
-          +'<div class="gtimer-display" id="flWorkTxt">'+(over?'+'+hms(wms-wgoal):hms(wgoal-wms))+'</div>'
-          +'<div class="gtimer-bar"><div class="gtimer-fill" id="flWorkFill" style="width:'+pc+'%"></div></div>'
-          +'<div class="gtimer-controls"><button class="gt-play'+(wRun?' on':'')+'" onclick="floorWork()">'+(wRun?'&#10073;&#10073; pause':'&#9654; '+(wms?'go on':'start work'))+'</button></div>'
-          +(wRun?'<div class="fl-s" style="margin-top:10px;color:var(--lime)">Work mode is on. Your phone is closed except the apps you allowed.</div>':'')+'</div>';
+        var tal='';for(var ti=0;ti<Math.max(wgn,wn);ti++)tal+='<i style="display:inline-block;width:10px;height:22px;margin-right:5px;background:'+(ti<wn?'var(--lime)':'rgba(255,255,255,.1)')+'"></i>';
+        h+='<div class="gtimer'+(wRun?' running':'')+'" style="margin:10px 0 8px"><div class="gtimer-top"><span class="gtimer-label">Focus block '+(wn+1)+'</span><span class="gtimer-target">30 min</span></div>'
+          +'<div class="gtimer-display" id="flWorkTxt">'+hms(BLOCK-wcur)+'</div>'
+          +'<div class="gtimer-bar"><div class="gtimer-fill" id="flWorkFill" style="width:'+Math.min(100,wcur/BLOCK*100)+'%"></div></div>'
+          +'<div class="gtimer-controls"><button class="gt-play'+(wRun?' on':'')+'" onclick="'+(wRun?'focusOpen()':'floorWork();focusOpen()')+'">'+(wRun?'&#9673; full screen':'&#9654; '+(wcur?'go on':'start 30 min'))+'</button>'+(wRun?'<button class="gt-reset" onclick="floorWork()">pause</button>':'')+'</div>'
+          +'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px"><div>'+tal+'</div><div class="fl-s">'+wn+' of '+wgn+' blocks</div></div></div>';
         wk.forEach(function(w){var isNow=nxt&&nxt.w===w;h+='<div class="fl-row'+(w.done?' on':'')+(isNow?' now':'')+'" onclick="'+w.tap+'"><i></i><div class="fl-t">'+(isNow?'<span class="fl-tag">NOW</span>':'')+esc2(w.t)+'</div><div class="fl-s">'+(w.done?'proof in':'needs proof')+'</div>'+(!w.done&&w.x!==undefined?'<button class="fl-x" aria-label="Remove" onclick="event.stopPropagation();floorDelX('+w.x+')">×</button>':'')+'</div>';});
         h+='<div class="fl-add"><input id="flAddIn" placeholder="Add a to do, like 10 outreach sent" onkeydown="if(event.key===\'Enter\')floorAddX()"><button onclick="floorAddX()">ADD</button></div>'
           +'<button class="fl-edit" style="color:var(--lime);margin:4px 0 8px" onclick="aiTodoOpen()">Help me write today\'s to dos</button>';
@@ -5638,7 +5669,7 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
     d[TODAY].held=all;save(FK,d);
     hap(d[TODAY][id]?'success':'light');render();if(all)hap('heavy');
   });
-  window.floorRender=render;
+  window.floorRender=function(){render();try{focusPaint();}catch(e){}};
 
   // builder
   var ed=document.createElement('div');ed.id='floorEdit';ed.className='ovl';ed.style.justifyContent='flex-start';document.body.appendChild(ed);
@@ -5646,7 +5677,7 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
   function collect(){
     var prev={};(draft||[]).forEach(function(x){prev[x.id]=x;});
     draft=[].slice.call(ed.querySelectorAll('.fb-row')).map(function(r){var b=r.querySelector('.fb-b'),id=r.getAttribute('data-id'),o=prev[id]||{};return {id:id,t:r.querySelector('.fb-t').value.trim(),b:b?b.value:'am',k:o.k,by:o.by,time:r.querySelector('.fb-time').value||'',remind:r.querySelector('.fb-rem').checked};});
-    var hw=document.getElementById('fbHours');if(hw&&parseFloat(hw.value)>0)localStorage.setItem('ladder_work_hours',String(parseFloat(hw.value)));
+    var hw=document.getElementById('fbHours');if(hw&&parseFloat(hw.value)>0)localStorage.setItem('ladder_blocks_goal',String(Math.round(parseFloat(hw.value))));
   }
   function has(t){return draft.some(function(x){return x.t.toLowerCase()===t.toLowerCase();});}
   function bRender(){
@@ -5659,7 +5690,7 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
       h+='<div class="fb-row" data-id="'+esc2(it.id)+'"><input class="li fb-t" value="'+esc2(it.t)+'" placeholder="What is it?"><div class="fb-line"><select class="fb-b li" style="flex:0 0 auto;width:auto;padding:8px">'+['am','day','pm','sun'].map(function(k){return '<option value="'+k+'"'+(k===bk?' selected':'')+'>'+BLOCKS[k].k+'</option>';}).join('')+'</select><div class="fb-tw'+(it.time?'':' empty')+'"><input class="fb-time" type="time" value="'+esc2(it.time||'')+'"></div><label class="fb-rm'+(it.remind?' on':'')+'"><input type="checkbox" class="fb-rem"'+(it.remind?' checked':'')+'>Remind me</label><button class="fb-x">Remove</button></div></div>';
     });
     h+='<div class="fb-add"><input class="li" id="fbNew" placeholder="Write your own"><button id="fbAdd">Add</button></div>'
-      +'<div class="fb-k">Work hours a day</div><input class="li" id="fbHours" type="number" min="1" max="12" step="0.5" value="'+hoursGoal()+'" style="width:120px">'
+      +'<div class="fb-k">Focus blocks of 30 min a day</div><input class="li" id="fbHours" type="number" min="1" max="20" step="1" value="'+blocksGoal()+'" style="width:120px">'
       +(draft.length>14?'<div class="fb-warn">Keep it a list you can do on a bad day.</div>':'')
       +(bWarn?'<div class="fb-warn">'+bWarn+'</div>':'')
       +'<button class="ov-go" style="margin-top:20px" id="fbSave">SAVE MY FLOOR</button><button class="ov-skip" id="fbCancel">Cancel</button>';
@@ -6306,7 +6337,7 @@ var COACH_URL='';
   };
   function nsync(){
     var s=state();
-    var o={mode:s.c.tasks,doneDay:(s.c.tasks&&!s.realLocked)?dk():'',ai:s.c.ai,passUntil:s.c.pass,winFrom:s.w?s.w.from:-1,winTo:s.w?s.w.to:-1,glassUntil:s.c.glass,focus:!!(window.workRunning&&workRunning()&&s.c.tasks),breakUntil:s.c.buntil,openCount:s.o.open.length,openFirst:String(s.o.open[0]||'').slice(0,80),vaultHas:!!(window.vaultCount&&vaultCount()>0)};
+    var o={mode:s.c.tasks,doneDay:(s.c.tasks&&!s.realLocked)?dk():'',ai:s.c.ai,passUntil:s.c.pass,winFrom:s.w?s.w.from:-1,winTo:s.w?s.w.to:-1,glassUntil:s.c.glass,focus:!!(window.workRunning&&workRunning()&&s.c.tasks),workUntil:(function(){try{var wi=window.workInfo&&workInfo();return wi?wi.deadline:0;}catch(e){return 0;}})(),workTitle:(function(){try{var wi=window.workInfo&&workInfo();return wi?wi.title:'';}catch(e){return '';}})(),breakUntil:s.c.buntil,openCount:s.o.open.length,openFirst:String(s.o.open[0]||'').slice(0,80),vaultHas:!!(window.vaultCount&&vaultCount()>0)};
     try{liveCall('lock',o).then(function(r){var n=!!(r&&r.ok);if(n!==native){native=n;paint();}}).catch(function(){if(native!==false){native=false;paint();}});}catch(e){native=false;}
   }
   function gateCheck(){
@@ -6728,7 +6759,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   function E(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function el(){if(!ov){ov=document.createElement('div');ov.className='pf-ov';ov.id='aiTodoOv';document.body.appendChild(ov);}return ov;}
   function iso(){var d=new Date(),p=function(n){return (n<10?'0':'')+n;};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
-  function hours(){var h=parseFloat(localStorage.getItem('ladder_work_hours')||'4');return isNaN(h)?4:h;}
+  function hours(){var h=parseFloat(localStorage.getItem('ladder_blocks_goal')||'4');return isNaN(h)?2:h/2;}
   function paint(){var o=el();var t=document.getElementById('aiWant');if(t)want=t.value;
     var h='<div class="pf-k">TODAY.</div><div class="cp-why" style="margin:0 0 12px">What do you want to move forward today? Say it rough, in your own words. You get at most three to dos that fit in '+hours()+' hours, the scariest first.</div>'
       +'<textarea id="aiWant" class="pf-ta" placeholder="Like: more clients for my websites, and my book video">'+E(want)+'</textarea>'
