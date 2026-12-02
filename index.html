@@ -4405,7 +4405,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v131</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v132</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -5473,6 +5473,7 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
   function brkLine(){var b=null;try{b=window.lockBreakState?lockBreakState():null;}catch(e){}if(!b||!b.lock)return '';
     var st='display:inline-block;font-family:\'IBM Plex Mono\',monospace;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;padding:8px 12px;border:1px solid ';
     if(b.on){var m=Math.max(0,Math.ceil((b.until-Date.now())/60000));return '<div style="display:flex;justify-content:flex-end;gap:8px;margin:0 0 10px"><span id="brkLeft" style="'+st+'var(--lime);color:var(--lime)">Phone open · '+mmss(b.until-Date.now())+'</span><button style="'+st+'var(--lime);background:var(--lime);color:var(--black);cursor:pointer" onclick="lockBreakEnd()">Back to work</button></div>';}
+    if(window.workRunning&&workRunning())return '<div style="display:flex;justify-content:flex-end;margin:0 0 10px"><span style="'+st+'#333;color:#666">Break after this block</span></div>';
     return '<div style="display:flex;justify-content:flex-end;margin:0 0 10px"><button style="'+st+(b.left?'var(--lime);color:var(--lime)':'#333;color:#666')+';background:none;cursor:pointer" onclick="lockBreak()">'+(b.left?'Open phone 5 min · '+b.left+' left':'No breaks left today')+'</button></div>';}
   /* what the home screen widgets show */
   window.widgetData=function(){var w=wstate(),out={n:w.n||0,goal:blocksGoal(),until:0,todos:[],am:0,amT:0,km:0};
@@ -5499,7 +5500,7 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
         :'<div style="font-family:\'Bebas Neue\',sans-serif;font-size:2.2rem;line-height:1;color:#888">No to do written. Write one in your routine.</div>')
       +'<div style="margin-top:26px">'+tal+'</div></div>'
       +'<div style="display:flex;gap:10px"><button onclick="floorWork()" style="flex:1;'+mono+'font-size:.65rem;background:none;border:1px solid #333;color:#aaa;padding:14px">Pause</button>'
-      +(b&&b.lock?(b.on?'<button onclick="lockBreakEnd()" style="flex:1;'+mono+'font-size:.65rem;background:var(--lime);border:1px solid var(--lime);color:#000;padding:14px">Back to work</button>':'<button onclick="lockBreak()" style="flex:1;'+mono+'font-size:.65rem;background:none;border:1px solid '+(b.left?'var(--lime)':'#333')+';color:'+(b.left?'var(--lime)':'#555')+';padding:14px">'+(b.left?'Phone 5 min · '+b.left:'No breaks left')+'</button>'):'')
+      +(b&&b.lock&&b.on?(b.on?'<button onclick="lockBreakEnd()" style="flex:1;'+mono+'font-size:.65rem;background:var(--lime);border:1px solid var(--lime);color:#000;padding:14px">Back to work</button>':'<button onclick="lockBreak()" style="flex:1;'+mono+'font-size:.65rem;background:none;border:1px solid '+(b.left?'var(--lime)':'#333')+';color:'+(b.left?'var(--lime)':'#555')+';padding:14px">'+(b.left?'Phone 5 min · '+b.left:'No breaks left')+'</button>'):'')
       +'</div>';
     o.style.display='flex';};
   window.focusTick=function(){var t=document.getElementById('focusTime');if(t)t.textContent=hms(BLOCK-curMs());var f=document.getElementById('focusFill');if(f)f.style.width=Math.min(100,curMs()/BLOCK*100)+'%';};
@@ -6315,7 +6316,7 @@ var COACH_URL='';
   (function(){try{if(dk()==='2026-12-02'&&!localStorage.getItem('ladder_brk_reset_1202')){localStorage.setItem('ladder_brk_reset_1202','1');var c=cfg();c.bused=0;c.buntil=0;put(c);}}catch(e){}})();
   window.lockGlassState=function(){var c=cfg();return {on:Date.now()<c.glass,until:c.glass,start:c.glass-GLASS_MIN*60000};};
   window.lockBreakState=function(){var c=cfg();return {lock:c.tasks,left:breaksLeft(),on:Date.now()<c.buntil,until:c.buntil,apps:breakN()};};
-  window.lockBreak=function(){var c=cfg();if(Date.now()<c.buntil)return;if(breaksLeft()<=0)return;
+  window.lockBreak=function(){var c=cfg();if(Date.now()<c.buntil)return;if(window.workRunning&&workRunning())return;if(breaksLeft()<=0)return;
     if(c.bday!==dk()){c.bday=dk();c.bused=0;}c.bused++;c.buntil=Date.now()+BREAK_MIN*60000;put(c);try{if(window.liveStart)setTimeout(liveStart,100);}catch(e){}
     try{if(window.hap)hap('medium');}catch(e){}nsync();paint();try{if(window.refreshTiles)refreshTiles();if(window.floorRender)floorRender();}catch(e){}
     setTimeout(function(){nsync();paint();try{if(window.floorRender)floorRender();}catch(e){}},BREAK_MIN*60000+2000);setTimeout(function(){try{if(window.liveEnd)liveEnd();}catch(e){}},BREAK_MIN*60000+2500);};
