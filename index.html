@@ -641,6 +641,44 @@ body.on-morning #catchFab{bottom:calc(92px + var(--sab))}
 .fl-add input{flex:1;background:#111;border:1px solid rgba(244,240,232,.15);border-radius:12px;color:#f4f0e8;font-family:'IBM Plex Sans',sans-serif;font-size:.95rem;padding:10px 12px}
 .fl-add button{background:var(--lime);color:#000;border:0;border-radius:12px;font-family:'Bebas Neue',sans-serif;font-size:1.1rem;padding:0 16px}
 .fl-x{background:none;border:0;color:rgba(244,240,232,.35);font-size:1.1rem;padding:0 0 0 8px}
+.td-card{display:flex;align-items:center;gap:12px;background:#151515;border:1px solid rgba(244,240,232,.08);border-radius:14px;padding:14px 12px 14px 14px;margin:8px 0}
+.td-card.now{border-color:rgba(212,240,0,.55);background:#191c0c}
+.td-card.on{opacity:.55}
+.td-card .td-c{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid rgba(244,240,232,.35);background:none;padding:0}
+.td-card.on .td-c{background:var(--lime);border-color:var(--lime)}
+.td-card .td-t{flex:1;font-family:'IBM Plex Sans',sans-serif;font-size:1.02rem;color:#f4f0e8;line-height:1.3}
+.td-card.on .td-t{text-decoration:line-through}
+.td-card .td-s{display:block;font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:#777;margin-top:4px}
+.td-card.now .td-s{color:var(--lime)}
+.td-card input{flex:1;background:#0c0c0c;border:1px solid var(--lime);border-radius:10px;color:#f4f0e8;font-size:1rem;padding:9px 10px}
+.td-carry{border:1px dashed rgba(212,240,0,.45);border-radius:14px;padding:14px;margin:10px 0}
+.td-carry b{display:block;font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.16em;color:var(--lime);text-transform:uppercase;margin-bottom:8px;font-weight:500}
+.td-carry .row{display:flex;gap:8px;margin-top:10px}
+.td-carry button{flex:1;border-radius:10px;padding:10px;font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;background:none;border:1px solid #444;color:#aaa}
+.td-carry button.go{background:var(--lime);border-color:var(--lime);color:#000}
+.dump{margin:18px 0 6px;padding:16px 14px;border-radius:14px;background:#101010;border:1px solid rgba(244,240,232,.08)}
+.dump .fl-add input,.fl-add input{min-width:0}
+.dump .k{font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.16em;color:#999;text-transform:uppercase}
+.dump .q{font-family:'IBM Plex Sans',sans-serif;font-size:.85rem;color:#888;margin:4px 0 10px;line-height:1.45}
+.dump .it{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid rgba(255,255,255,.05);font-family:'IBM Plex Sans',sans-serif;font-size:.95rem;color:#ddd}
+.dump .it span{flex:1}
+.dump .it button.to{background:none;border:1px solid rgba(212,240,0,.5);color:var(--lime);border-radius:9px;font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;padding:7px 9px;white-space:nowrap}
+#onb{position:fixed;inset:0;z-index:2500;background:#060606;display:none;flex-direction:column;padding:calc(30px + env(safe-area-inset-top)) 26px calc(26px + env(safe-area-inset-bottom));color:#f4f0e8;overflow-y:auto}
+#onb.on{display:flex}
+#onb .ob-dots{display:flex;gap:6px;margin-bottom:28px}#onb .ob-dots i{flex:1;height:3px;border-radius:2px;background:#222}#onb .ob-dots i.on{background:var(--lime)}
+#onb .ob-k{font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.2em;color:var(--lime);text-transform:uppercase;margin-bottom:10px}
+#onb .ob-h{font-family:'Bebas Neue',sans-serif;font-size:3rem;line-height:.95;margin-bottom:14px}
+#onb .ob-p{font-family:'IBM Plex Sans',sans-serif;font-size:1rem;line-height:1.55;color:#bbb;margin-bottom:18px}
+#onb .ob-p b{color:#f4f0e8;font-weight:600}
+#onb .ob-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#onb .ob-chips button{background:none;border:1px solid #333;color:#ccc;border-radius:22px;padding:10px 14px;font-family:'IBM Plex Sans',sans-serif;font-size:.92rem}
+#onb .ob-chips button.on{background:var(--lime);border-color:var(--lime);color:#000}
+#onb .ob-big{font-family:'Bebas Neue',sans-serif;font-size:6rem;line-height:.9;color:var(--lime);margin:6px 0 14px}
+#onb .ob-foot{margin-top:auto;padding-top:20px;display:flex;flex-direction:column;gap:10px}
+#onb .ob-go{background:var(--lime);color:#000;border:0;border-radius:14px;padding:16px;font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.04em}
+#onb .ob-skip{background:none;border:0;color:#777;font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;padding:8px}
+#onb .ob-list div{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #1c1c1c;font-family:'IBM Plex Sans',sans-serif}
+#onb .ob-list div span{flex:1}
 .fl-row.now{background:rgba(212,240,0,.07);margin:0 -18px;padding:13px 18px;border-top-color:rgba(212,240,0,.35)}
 .fl-row.now .fl-s{color:var(--lime);font-weight:600}
 .fl-row.late .fl-s{color:#ff6b6b}
@@ -1493,7 +1531,7 @@ body.wp-on #wpMoreBtn{display:none!important}
 <div id="tour"><button class="t-skip" onclick="closeTour()">Skip</button><div class="t-body" id="tBody"></div><div class="t-foot"><div class="t-dots" id="tDots"></div><button class="t-next" id="tNext" onclick="tourNext()">Next</button></div></div>
 
 <div id="topMask"></div>
-<button id="helpBtn" onclick="startCoach(curScreen)" aria-label="help">?</button>
+<button id="helpBtn" onclick="openTour()" aria-label="help">?</button>
 <div id="coach"><div id="coachHole" class="none"></div><div id="coachCard"></div></div>
 <div id="toast" style="display:none;position:fixed;left:14px;right:14px;top:14px;z-index:1100;background:#0c0c0c;border:1px solid var(--lime);padding:14px 16px;font-family:'IBM Plex Mono',monospace;font-size:0.7rem;color:var(--white);line-height:1.5;"></div>
 <button id="catchFab" onclick="openCatch('resistance')">I feel it</button>
@@ -4405,7 +4443,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v134</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v135</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -5442,6 +5480,9 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
 // ===== v46: The Floor, built by each person =====
 (function(){
   var FK='ladder_floor',IK='ladder_floor_items',MAXI=16;
+  var TODO_EX=['Send the email you keep putting off','Clean your desk','Finish the first page of your plan','Call one person you should call','Pay that one bill','Make the dentist appointment','Write down your budget for this month','Answer three messages','Apply for one job','Study one chapter','Fix the thing that is broken','Go through your inbox','Make one post and publish it','Finish your assignment','Read ten pages','Ask someone for feedback','Plan your week','Cook your lunch for tomorrow','Clean up your photos','Write the first draft'];
+  var DUMP_EX=['Everything in your head. Ideas, worries, things you must not forget.','What keeps buzzing in your head? Write it down, then let it go.','Worried about something? Write it here. Not now, later.','An idea that just came up? Park it here.'];
+  function exN(a,salt){var d=new Date();return a[(d.getDate()*7+d.getMonth()*3+(salt||0))%a.length];}
   var SUGG=['Phone out of the bedroom','Lights out on time','Up on time','Move for ten minutes','Plan tomorrow in one line','Read ten pages','Write for ten minutes','Meditate five minutes','Drink water before coffee','Eat a proper meal'];
   var STIME={'Up on time':'07:30','Drink water before coffee':'07:35','Move for ten minutes':'07:45','Meditate five minutes':'08:00','Read ten pages':'08:10','Write for ten minutes':'08:30','Eat a proper meal':'18:00','Plan tomorrow in one line':'21:30','Phone out of the bedroom':'22:30','Lights out on time':'23:00'};
   var SYSTEM=[{t:'Up with the light alarm. Phone stays in the closet',time:'07:30'},{t:'Worry time on paper, 15 minutes',time:'07:45'},{t:'Three to dos written, hard task first',time:'08:00'},{t:'Sort everything in Drafts, 30 minutes',time:'20:30'},{t:'Phone away, no screens',time:'22:30'},{t:'Lights out',time:'23:00'}];
@@ -5598,13 +5639,40 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
     try{loadGoals().forEach(function(g){(g.actions||[]).forEach(function(a){if(a.type==='timer')return;out.push({t:a.text,done:!!isActionDone(a),tap:"floorTickGoal('"+a.id+"')"});});});}catch(e){}
     try{var xl=JSON.parse(localStorage.getItem('ladder_extra_'+isoD())||'[]');xl.forEach(function(o,i){if(o&&o.t)out.push({t:o.t,done:!!o.d,tap:'floorTickX('+i+')',x:i});});}catch(e){}
     return out;}
+  var fEdit=false;
+  window.floorInline=function(){fEdit=!fEdit;render();try{if(window.hap)hap('light');}catch(e){}if(fEdit)setTimeout(function(){var d=document.getElementById('floorDay');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});},50);};
+  function itSave(f){var its=(items()||[]).map(function(x){return Object.assign({},x);});its=f(its)||its;save(IK,its);render();try{if(window.floorSchedule)floorSchedule();}catch(e){}}
+  window.floorRen=function(id,v){v=String(v||'').trim();if(!v)return;itSave(function(a){a.forEach(function(x){if(x.id===id){x.t=v;var m=v.match(/(\d{1,2})[:.](\d{2})/);if(x.k==='wake'&&m)x.by=(m[1].length<2?'0':'')+m[1]+':'+m[2];}});});};
+  window.floorDelI=function(id){itSave(function(a){return a.filter(function(x){return x.id!==id;});});};
+  window.floorAddI=function(bk){var i=document.getElementById('flNew_'+bk);var v=i?i.value.trim():'';if(!v)return;itSave(function(a){a.push({id:'u'+Date.now(),t:v,b:bk,time:'',remind:false});});setTimeout(function(){var n=document.getElementById('flNew_'+bk);if(n)n.focus();},50);};
+  window.floorBlocks=function(v){var n=Math.round(parseFloat(v));if(!(n>=1&&n<=16))return;localStorage.setItem('ladder_blocks_goal',String(n));render();};
+  var editX=-1;
+  function xl(){try{return JSON.parse(localStorage.getItem('ladder_extra_'+isoD())||'[]');}catch(e){return [];}}
+  function xs(l){localStorage.setItem('ladder_extra_'+isoD(),JSON.stringify(l));render();try{if(window.dayRefresh)dayRefresh();}catch(e){}try{if(window.lockRefresh)lockRefresh();}catch(e){}}
+  window.floorEditX=function(i){editX=i;render();setTimeout(function(){var e=document.getElementById('tdEdit');if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length);}catch(x){}}},30);};
+  window.floorSaveX=function(i,v){if(editX!==i)return;editX=-1;v=String(v||'').trim();var l=xl();if(l[i]&&v&&!l[i].d)l[i].t=v;xs(l);};
+  /* yesterday: what did not get done comes back once, you choose */
+  function yIso(){var d=new Date();d.setDate(d.getDate()-1);var p=function(n){return (n<10?'0':'')+n;};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+  function carryList(){if(localStorage.getItem('ladder_carry_'+isoD()))return [];var y=[];try{y=JSON.parse(localStorage.getItem('ladder_extra_'+yIso())||'[]');}catch(e){}return y.filter(function(o){return o&&o.t&&!o.d;});}
+  function carryHTML(){var c=carryList();if(!c.length)return '';
+    return '<div class="td-carry"><b>Yesterday, not done</b>'+c.map(function(o){return '<div style="font-family:\'IBM Plex Sans\',sans-serif;color:#ddd;padding:3px 0">'+esc2(o.t)+'</div>';}).join('')+'<div class="row"><button onclick="floorCarry(0)">Let it go</button><button class="go" onclick="floorCarry(1)">Take to today</button></div></div>';}
+  window.floorCarry=function(take){var c=carryList();localStorage.setItem('ladder_carry_'+isoD(),'1');if(take){var l=xl();c.forEach(function(o){if(!l.some(function(x){return x.t===o.t;}))l.push({t:o.t});});xs(l);}else render();try{if(window.hap)hap('light');}catch(e){}};
+  /* head dump: the place for your worry and idea moment */
+  function dl(){try{return JSON.parse(localStorage.getItem('ladder_dump')||'[]');}catch(e){return [];}}
+  function ds(l){localStorage.setItem('ladder_dump',JSON.stringify(l.slice(-60)));render();}
+  function dumpHTML(){var l=dl();var h='<div class="dump"><div class="k">Head dump</div><div class="q">'+exN(DUMP_EX,1)+' Good ones go to today with one tap.</div>';
+    l.slice().reverse().forEach(function(o,ri){var i=l.length-1-ri;h+='<div class="it"><span>'+esc2(o.t)+'</span><button class="to" onclick="dumpToday('+i+')">To today</button><button class="fl-x" aria-label="Remove" onclick="dumpDel('+i+')">×</button></div>';});
+    return h+'<div class="fl-add" style="margin-top:8px"><input id="dumpIn" placeholder="Type it, press enter" onkeydown="if(event.key===\'Enter\')dumpAdd()"><button onclick="dumpAdd()">ADD</button></div></div>';}
+  window.dumpAdd=function(){var i=document.getElementById('dumpIn');var v=i?i.value.trim():'';if(!v)return;var l=dl();l.push({t:v.slice(0,140),at:Date.now()});ds(l);setTimeout(function(){var n=document.getElementById('dumpIn');if(n)n.focus();},50);};
+  window.dumpDel=function(i){var l=dl();l.splice(i,1);ds(l);};
+  window.dumpToday=function(i){var l=dl(),o=l[i];if(!o)return;l.splice(i,1);localStorage.setItem('ladder_dump',JSON.stringify(l));var x=xl();x.push({t:o.t});xs(x);try{if(window.hap)hap('success');}catch(e){}};
   window.floorTickGoal=function(id){try{toggleGoalAction(id);}catch(e){}setTimeout(function(){render();try{if(window.dayRefresh)dayRefresh();}catch(e){}},50);};
   window.floorTickX=function(i){try{dayX(i);}catch(e){}setTimeout(function(){render();try{if(window.dayRefresh)dayRefresh();}catch(e){}},50);};
   window.floorWake=function(id){var d=data();if(!d[TODAY])d[TODAY]={};if(typeof d[TODAY][id]==='string'){delete d[TODAY][id];}else{var n=new Date(),p=function(q){return (q<10?'0':'')+q;},t=p(n.getHours())+':'+p(n.getMinutes());var it=(items()||[]).filter(function(i){return i.id===id;})[0]||{};var by=mins(it.by||'07:30');d[TODAY][id]=(n.getHours()*60+n.getMinutes()<=by?'ok:':'late:')+t;}save(FK,d);render();try{if(window.hap)hap('success');}catch(e){}};
   window.floorRoutine=function(){var its=ROUTINE.map(function(x,i){return Object.assign({id:'r'+Date.now()+i,time:'',remind:false},x);});save(IK,its);try{if(!localStorage.getItem('ladder_floor_since'))localStorage.setItem('ladder_floor_since',String(Date.now()));}catch(e){}render();try{if(window.hap)hap('success');}catch(e){}};
   window.floorToWork=function(){var i=document.getElementById('flAddIn');if(i){i.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){try{i.focus();}catch(e){}},300);}};
   window.floorAddX=function(){var i=document.getElementById('flAddIn');var v=i?i.value.trim():'';if(!v)return;var k='ladder_extra_'+isoD();var l=[];try{l=JSON.parse(localStorage.getItem(k)||'[]');}catch(e){}l.push({t:v});localStorage.setItem(k,JSON.stringify(l));render();try{if(window.dayRefresh)dayRefresh();}catch(e){}try{if(window.lockRefresh)lockRefresh();}catch(e){}setTimeout(function(){var n=document.getElementById('flAddIn');if(n)n.focus();},50);};
-  window.floorDelX=function(ix){var k='ladder_extra_'+isoD();var l=[];try{l=JSON.parse(localStorage.getItem(k)||'[]');}catch(e){}if(!l[ix]||l[ix].d)return;l.splice(ix,1);localStorage.setItem(k,JSON.stringify(l));render();try{if(window.dayRefresh)dayRefresh();}catch(e){}try{if(window.lockRefresh)lockRefresh();}catch(e){}};
+  window.floorDelX=function(ix){editX=-1;var k='ladder_extra_'+isoD();var l=[];try{l=JSON.parse(localStorage.getItem(k)||'[]');}catch(e){}if(!l[ix]||l[ix].d)return;l.splice(ix,1);localStorage.setItem(k,JSON.stringify(l));render();try{if(window.dayRefresh)dayRefresh();}catch(e){}try{if(window.lockRefresh)lockRefresh();}catch(e){}};
   /* the unbreakable rules, inside the floor */
   function rulesHTML(){var R=[];try{R=loadRules();}catch(e){}if(!R.length)return '';var st=(S&&S.rules)||{};
     var o='<div class="fl-sec">All day. Unbreakable</div>';
@@ -5633,7 +5701,8 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
     var seq=[];['am','day','pm','sun'].forEach(function(bk){if(bk==='day'){wk.forEach(function(w){seq.push({w:w});});}list.forEach(function(i){if(blk(i)===bk&&bk!=='day')seq.push({i:i});});if(bk==='day')list.forEach(function(i){if(blk(i)==='day')seq.push({i:i});});});
     var nxt=null;for(var q=0;q<seq.length;q++){var e=seq[q];if(e.w&&!e.w.done){nxt=e;break;}if(e.i&&!done(e.i)&&!(e.i.k==='wake'&&x[e.i.id])){nxt=e;break;}}
     if(nxt&&nxt.i)nowId=nxt.i.id;
-    function row(it){var on=done(it),isNow=it.id===nowId,v=x[it.id],late=it.k==='wake'&&typeof v==='string'&&v.indexOf('late')===0;
+    function row(it){if(fEdit)return '<div class="fl-row" style="gap:10px"><input class="li" style="flex:1;margin:0;padding:10px" value="'+esc2(it.t)+'" onchange="floorRen(\''+esc2(it.id)+'\',this.value)"><button class="fl-x" aria-label="Remove" onclick="floorDelI(\''+esc2(it.id)+'\')">×</button></div>';
+      var on=done(it),isNow=it.id===nowId,v=x[it.id],late=it.k==='wake'&&typeof v==='string'&&v.indexOf('late')===0;
       var side=esc2(it.time||'');if(it.k==='wake')side=typeof v==='string'?(late?'up at '+v.slice(5):'up at '+v.slice(3)):'tap when up';if(it.k==='plan')side=planned?wk.length+' written':'write them';
       var attr=it.k==='plan'?' onclick="floorToWork()"':(it.k==='wake'?' onclick="floorWake(\''+esc2(it.id)+'\')"':' data-id="'+esc2(it.id)+'"');
       return '<div class="fl-row'+(on?' on':'')+(late?' broke':'')+(isNow?' now':'')+'"'+attr+'><i></i><div class="fl-t">'+(isNow?'<span class="fl-tag">NOW</span>':'')+esc2(it.t)+'</div><div class="fl-s"'+(late?' style="color:#ff6b6b"':'')+'>'+side+'</div></div>';}
@@ -5649,12 +5718,20 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
           +'<div class="gtimer-bar"><div class="gtimer-fill" id="flWorkFill" style="width:'+Math.min(100,wcur/BLOCK*100)+'%"></div></div>'
           +'<div class="gtimer-controls"><button class="gt-play'+(wRun?' on':'')+'" onclick="'+(wRun?'focusOpen()':'floorWork();focusOpen()')+'">'+(wRun?'&#9673; full screen':'&#9654; '+(wcur?'go on':'start 30 min'))+'</button>'+(wRun?'<button class="gt-reset" onclick="floorWork()">pause</button>':'')+'</div>'
           +'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px"><div>'+tal+'</div><div class="fl-s">'+wn+' of '+wgn+' blocks</div></div></div>';
-        wk.forEach(function(w){var isNow=nxt&&nxt.w===w;h+='<div class="fl-row'+(w.done?' on':'')+(isNow?' now':'')+'" onclick="'+w.tap+'"><i></i><div class="fl-t">'+(isNow?'<span class="fl-tag">NOW</span>':'')+esc2(w.t)+'</div><div class="fl-s">'+(w.done?'proof in':'needs proof')+'</div>'+(!w.done&&w.x!==undefined?'<button class="fl-x" aria-label="Remove" onclick="event.stopPropagation();floorDelX('+w.x+')">×</button>':'')+'</div>';});
-        h+='<div class="fl-add"><input id="flAddIn" placeholder="Add a to do, like 10 outreach sent" onkeydown="if(event.key===\'Enter\')floorAddX()"><button onclick="floorAddX()">ADD</button></div>'
-          +'<button class="fl-edit" style="color:var(--lime);margin:4px 0 8px" onclick="aiTodoOpen()">Help me write today\'s to dos</button>';
+        h+=carryHTML();
+        wk.forEach(function(w){var isNow=nxt&&nxt.w===w,ed=w.x!==undefined&&editX===w.x;
+          if(ed){h+='<div class="td-card now"><input id="tdEdit" value="'+esc2(w.t)+'" onkeydown="if(event.key===\'Enter\')floorSaveX('+w.x+',this.value)" onblur="floorSaveX('+w.x+',this.value)"><button class="fl-x" aria-label="Remove" onmousedown="event.preventDefault()" onclick="floorDelX('+w.x+')">×</button></div>';return;}
+          h+='<div class="td-card'+(w.done?' on':'')+(isNow?' now':'')+'"><button class="td-c" aria-label="Done" onclick="'+w.tap+'"></button><div class="td-t"'+(!w.done&&w.x!==undefined?' onclick="floorEditX('+w.x+')"':'')+'>'+esc2(w.t)+'<span class="td-s">'+(w.done?'done, proof in':(isNow?'now · tap the circle when done':'tap the text to change it'))+'</span></div>'+(!w.done&&w.x!==undefined?'<button class="fl-x" aria-label="Remove" onclick="floorDelX('+w.x+')">×</button>':'')+'</div>';});
+        h+='<div class="fl-add"><input id="flAddIn" placeholder="'+esc2(wk.length?'One more? '+exN(TODO_EX,wk.length):'What do you want done today? Like: '+exN(TODO_EX,0).toLowerCase())+'" onkeydown="if(event.key===\'Enter\')floorAddX()"><button onclick="floorAddX()">ADD</button></div>'
+          +(wk.length>4?'<div class="fl-s" style="margin:4px 0 0;color:#ff9b6b">That is a lot for one day. Three that get done beat six that do not.</div>':'')
+          +'<button class="fl-edit" style="color:var(--lime);margin:4px 0 8px" onclick="aiTodoOpen()">Help me write today\'s to dos</button>'
+          +dumpHTML();
       }
       rows.forEach(function(it){h+=row(it);});
+      if(fEdit&&bk!=='day')h+='<div class="fl-add"><input id="flNew_'+bk+'" placeholder="Add something to your '+BLOCKS[bk].k.toLowerCase()+'" onkeydown="if(event.key===\'Enter\')floorAddI(\''+bk+'\')"><button onclick="floorAddI(\''+bk+'\')">ADD</button></div>';
     });
+    if(fEdit&&!list.some(function(i){return blk(i)==='pm';}))h+='<div class="fl-sec">Evening</div><div class="fl-add"><input id="flNew_pm" placeholder="Add something to your evening" onkeydown="if(event.key===\'Enter\')floorAddI(\'pm\')"><button onclick="floorAddI(\'pm\')">ADD</button></div>';
+    if(fEdit)h+='<div class="fl-sec">Focus blocks a day</div><div class="fl-add"><input id="flBlocks" type="number" min="1" max="16" value="'+wgn+'" onchange="floorBlocks(this.value)"><button onclick="floorBlocks(document.getElementById(\'flBlocks\').value)">SET</button></div>';
     h+=rulesHTML();
     var pts=(amOk?PTS.am:0)+(listOk?PTS.list:0),tot=(+localStorage.getItem('ladder_points')||0);
     /* remember how today stands, so tomorrow can score it */
@@ -5665,7 +5742,8 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
     return {cls:'fl-card'+(ok?' held':''),h:'<div class="fl-top"><div class="fl-k">THE ROUTINE</div><div class="fl-n">'+pts+'/2 today · '+tot+' total'+(st>0?' · '+st+' day streak':'')+'</div></div>'
       +deal()+pen+(ok?'<div class="fl-big">THE DAY HELD.</div>':'')
       +(nxt?'':'<div class="fl-q" style="color:var(--lime)">Everything is done. The rest of the day is yours.</div>')
-      +h+'<button class="fl-edit" onclick="floorEdit()">Edit my routine</button>'};
+      +(fEdit?'<div style="background:#191c0c;border:1px solid rgba(212,240,0,.4);border-radius:12px;padding:12px 14px;margin:6px 0 4px;font-family:\'IBM Plex Sans\',sans-serif;font-size:.9rem;color:#ddd;line-height:1.45"><b style="color:var(--lime)">Editing.</b> Tap a line and type to change it. × removes it. Add new things at the bottom of each part. Tap Done when you are happy.</div>':'')
+      +h+'<button class="fl-edit" style="'+(fEdit?'color:#000;background:var(--lime);padding:12px 16px;border-radius:12px':'')+'" onclick="floorInline()">'+(fEdit?'Done':'Edit my routine')+'</button>'+(fEdit?'<button class="fl-edit" onclick="floorInline();floorEdit()">Times and reminders</button>':'')};
   }
   function render(){
     chipRender();
@@ -5681,6 +5759,54 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
   });
   window.floorRender=function(){render();try{focusPaint();}catch(e){}};
   var _fr=render;render=function(){_fr.apply(this,arguments);try{if(window.widgetSync)widgetSync();}catch(e){}};
+
+  /* first launch: walk people through it, nobody has a coach for this */
+  var ob=null,obI=0,obMode='setup',obAm=[],obPm=[],obTodos=[],obBlocks=4;
+  var OB_AM=[{t:'Up before 7:30',k:'wake',by:'07:30'},{t:'Write for 15 minutes'},{t:'Make your bed'},{t:'Drink a glass of water'},{t:'Move for 10 minutes'},{t:'Read 10 pages'},{t:'No phone for the first 30 minutes'},{t:'Cold shower'}];
+  var OB_PM=[{t:'Brush teeth'},{t:'Phone out of the bedroom'},{t:'Affirmations and visualize'},{t:'Lights out on time'},{t:'Write down one thing you are grateful for'}];
+  function obSteps(){var S0=[
+    {k:'Welcome',h:'Your day on<br>one screen.',p:'Ladder is a checklist for your whole day. Morning, work, evening. You never have to think about what is next: <b>you just do the next thing</b>.<br><br>This takes 2 minutes. We set it up together.'},
+    {k:'1 · Your morning',setup:'am',h:'How do you<br>start the day?',p:'Pick 2 to 4. Keep it easy. It has to work on a bad day too. You can change it any time with <b>Edit my routine</b>.'},
+    {k:'2 · Your evening',setup:'pm',h:'How do you<br>close it?',p:'Pick 1 to 3. Small things that end the day well.'},
+    {k:'3 · Your to dos',setup:'todo',h:'What do you want<br>done today?',p:'Write 1 to 3 things. Small enough to finish today. Not <b>start a business</b>, but <b>write the first page of my plan</b>. Every day you write new ones.'},
+    {k:'4 · Focus blocks',setup:'blocks',h:'30 minutes.<br>Nothing else.',big:'30:00',p:'Press <b>start</b> and work on your to dos. While a block runs your phone is closed, except the apps you allow. The timer is on your lock screen too. Every block you finish is a stripe.<br><br>How many blocks a day?'},
+    {k:'5 · The lock',h:'Your apps wait<br>until you are done.',p:'Pick the apps that steal your time, like Instagram or TikTok. They stay closed until your to dos are done.<br><br>Need a moment? You get <b>2 breaks of 5 minutes</b> a day, between blocks. Real emergency? <b>Break the glass</b>, it costs 10 km.'},
+    {k:'6 · The deal',h:'Points and<br>kilometers.',p:'Morning done: <b>+1</b>. To dos and blocks done: <b>+1</b>.<br><br>Skip your morning and you owe <b>5 km</b>. Skip your work and you owe <b>10 km</b>. Walk or run it, no music. Nobody checks you. That is the point.'},
+    {k:'Ready',h:'Do the<br>next thing.',p:'Your Day screen shows what is next with the word <b>NOW</b>. Do it, tap it, go on.<br><br>Lost? The <b>?</b> button at the top always brings you back here.'}];
+    return obMode==='setup'?S0:S0.filter(function(x){return !x.setup||x.setup==='blocks';});}
+  function obEl(){if(!ob){ob=document.createElement('div');ob.id='onb';document.body.appendChild(ob);}return ob;}
+  function chips(list,sel,fn){return '<div class="ob-chips">'+list.map(function(x,i){return '<button class="'+(sel.indexOf(i)>-1?'on':'')+'" onclick="'+fn+'('+i+')">'+esc2(x.t)+'</button>';}).join('')+'</div>';}
+  function obPaint(){var st=obSteps(),t=st[obI],o=obEl();var last=obI===st.length-1;
+    var h='<div class="ob-dots">'+st.map(function(_,i){return '<i class="'+(i<=obI?'on':'')+'"></i>';}).join('')+'</div><div class="ob-k">'+t.k+'</div><div class="ob-h">'+t.h+'</div>'+(t.big?'<div class="ob-big">'+t.big+'</div>':'')+'<div class="ob-p">'+t.p+'</div>';
+    if(t.setup==='am')h+=chips(OB_AM,obAm,'obAm');
+    if(t.setup==='pm')h+=chips(OB_PM,obPm,'obPm');
+    if(t.setup==='todo'){h+='<div class="fl-add"><input id="obTodo" placeholder="Like: '+esc2(exN(TODO_EX,obTodos.length+3).toLowerCase())+'" onkeydown="if(event.key===\'Enter\')obTodoAdd()"><button onclick="obTodoAdd()">ADD</button></div><div class="ob-list">'+obTodos.map(function(x,i){return '<div><span>'+esc2(x)+'</span><button class="fl-x" onclick="obTodoDel('+i+')">×</button></div>';}).join('')+'</div>';}
+    if(t.setup==='blocks'&&obMode==='setup')h+='<div class="ob-chips">'+[2,3,4,5,6].map(function(n){return '<button class="'+(n===obBlocks?'on':'')+'" onclick="obBlk('+n+')">'+n+' blocks</button>';}).join('')+'</div><div class="ob-p" style="font-size:.85rem">'+obBlocks+' blocks is '+(obBlocks*30/60)+' hours of real focus. More than most people do in a day.</div>';
+    var nextTxt=last?(obMode==='setup'?'START MY DAY':'GOT IT'):(t.setup==='todo'&&!obTodos.length?'SKIP FOR NOW':'NEXT');
+    h+='<div class="ob-foot"><button class="ob-go" onclick="obNext()">'+nextTxt+'</button>'+(obI>0?'<button class="ob-skip" onclick="obBack()">Back</button>':(obMode==='help'?'<button class="ob-skip" onclick="obClose()">Close</button>':''))+'</div>';
+    o.innerHTML=h;o.classList.add('on');o.scrollTop=0;}
+  window.obAm=function(i){var k=obAm.indexOf(i);if(k>-1)obAm.splice(k,1);else obAm.push(i);obPaint();};
+  window.obPm=function(i){var k=obPm.indexOf(i);if(k>-1)obPm.splice(k,1);else obPm.push(i);obPaint();};
+  window.obBlk=function(n){obBlocks=n;obPaint();};
+  window.obTodoAdd=function(){var i=document.getElementById('obTodo');var v=i?i.value.trim():'';if(!v)return;obTodos.push(v.slice(0,100));obPaint();setTimeout(function(){var n=document.getElementById('obTodo');if(n)n.focus();},50);};
+  window.obTodoDel=function(i){obTodos.splice(i,1);obPaint();};
+  window.obBack=function(){if(obI>0)obI--;obPaint();};
+  window.obClose=function(){obEl().classList.remove('on');try{localStorage.setItem('ladder_onb_v3','1');localStorage.setItem('ladder_tour_v2','1');}catch(e){}};
+  window.obNext=function(){var st=obSteps(),t=st[obI];
+    if(t.setup==='todo'){var i=document.getElementById('obTodo');if(i&&i.value.trim())obTodos.push(i.value.trim().slice(0,100));}
+    if(obI<st.length-1){obI++;obPaint();try{if(window.hap)hap('light');}catch(e){}return;}
+    if(obMode==='setup'){var its=[],now=Date.now(),n=0;
+      obAm.sort(function(a,b){return a-b;}).forEach(function(i){its.push(Object.assign({id:'o'+now+(n++),time:'',remind:false,b:'am'},OB_AM[i]));});
+      its.push({id:'o'+now+(n++),t:"To do's for today",b:'am',k:'plan',time:'',remind:false});
+      obPm.sort(function(a,b){return a-b;}).forEach(function(i){its.push(Object.assign({id:'o'+now+(n++),time:'',remind:false,b:'pm'},OB_PM[i]));});
+      save(IK,its);localStorage.setItem('ladder_blocks_goal',String(obBlocks));
+      if(obTodos.length){var l=xl();obTodos.forEach(function(x){l.push({t:x});});localStorage.setItem('ladder_extra_'+isoD(),JSON.stringify(l));}
+      try{if(!localStorage.getItem('ladder_floor_since'))localStorage.setItem('ladder_floor_since',String(Date.now()));}catch(e){}}
+    obClose();try{goTo('s-morning');}catch(e){}render();try{if(window.hap)hap('success');}catch(e){}};
+  window.obOpen=function(mode){obMode=mode||((items()||[]).length?'help':'setup');obI=0;obAm=[0,1,3];obPm=[0,1];obTodos=[];obBlocks=blocksGoal();obPaint();};
+  window.openTour=function(){obOpen();};
+  try{if((items()||[]).length)localStorage.setItem('ladder_onb_v3','1');}catch(e){}
+  setTimeout(function(){try{if(!localStorage.getItem('ladder_onb_v3')&&!(items()||[]).length&&!(ob&&ob.classList.contains('on')))obOpen('setup');}catch(e){}},1800);
 
   // builder
   var ed=document.createElement('div');ed.id='floorEdit';ed.className='ovl';ed.style.justifyContent='flex-start';document.body.appendChild(ed);
