@@ -4405,7 +4405,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v128</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v129</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -5472,6 +5472,13 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
     var st='display:inline-block;font-family:\'IBM Plex Mono\',monospace;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;padding:8px 12px;border:1px solid ';
     if(b.on){var m=Math.max(0,Math.ceil((b.until-Date.now())/60000));return '<div style="display:flex;justify-content:flex-end;gap:8px;margin:0 0 10px"><span style="'+st+'var(--lime);color:var(--lime)">Phone open · '+m+' min</span><button style="'+st+'var(--lime);background:var(--lime);color:var(--black);cursor:pointer" onclick="lockBreakEnd()">Back to work</button></div>';}
     return '<div style="display:flex;justify-content:flex-end;margin:0 0 10px"><button style="'+st+(b.left?'var(--lime);color:var(--lime)':'#333;color:#666')+';background:none;cursor:pointer" onclick="lockBreak()">'+(b.left?'Open phone 5 min · '+b.left+' left':'No breaks left today')+'</button></div>';}
+  /* what the home screen widgets show */
+  window.widgetData=function(){var w=wstate(),out={n:w.n||0,goal:blocksGoal(),until:0,todos:[],am:0,amT:0,km:0};
+    try{var wi=workInfo();if(wi)out.until=wi.deadline;}catch(e){}
+    try{out.todos=work().slice(0,6).map(function(x){return {t:String(x.t).slice(0,60),d:!!x.done};});}catch(e){}
+    try{var d=data()[TODAY]||{},its=items()||[];its.forEach(function(it){if(blk(it)!=='am')return;out.amT++;var v=d[it.id];if(it.k==='plan'?out.todos.length>0:(it.k==='wake'?(typeof v==='string'&&v.indexOf('ok')===0):!!v))out.am++;});}catch(e){}
+    try{out.km=Math.round(+S.kmDebt||0);}catch(e){}
+    return out;};
   /* full screen focus: while a block runs the app is one big reminder that you are working */
   var fov=null,fmin=false;
   function fEl(){if(!fov){fov=document.createElement('div');fov.id='focusOv';fov.style.cssText='position:fixed;inset:0;z-index:2000;background:#050505;display:none;flex-direction:column;justify-content:space-between;padding:calc(28px + env(safe-area-inset-top)) 26px calc(28px + env(safe-area-inset-bottom));color:#f4f0e8';document.body.appendChild(fov);}return fov;}
@@ -5670,6 +5677,7 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
     hap(d[TODAY][id]?'success':'light');render();if(all)hap('heavy');
   });
   window.floorRender=function(){render();try{focusPaint();}catch(e){}};
+  var _fr=render;render=function(){_fr.apply(this,arguments);try{if(window.widgetSync)widgetSync();}catch(e){}};
 
   // builder
   var ed=document.createElement('div');ed.id='floorEdit';ed.className='ovl';ed.style.justifyContent='flex-start';document.body.appendChild(ed);
@@ -6318,6 +6326,7 @@ var COACH_URL='';
   function debtKm(){try{return (window.hkOn&&hkOn())?(+S.kmDebt||0):0;}catch(e){return 0;}}
   function state(){var c=cfg(),o=items(),w=win(),db=debtKm(),tl=o.total===0||o.open.length>0||db>0,out=!!(w&&!inRuleWindow(w)),gl=Date.now()<c.glass;return {c:c,o:o,w:w,debt:db,glass:gl,realLocked:c.tasks&&tl,taskLocked:c.tasks&&tl&&!gl,outside:out&&!gl,locked:c.tasks&&(tl||out)&&!gl,aiLocked:c.ai&&Date.now()>c.pass};}
   window.lockRefresh=function(){nsync();paint();try{if(window.refreshTiles)refreshTiles();}catch(e){}};
+  var wsT=0;window.widgetSync=function(){clearTimeout(wsT);wsT=setTimeout(function(){try{nsync();}catch(e){}},800);};
   function hhmm(ms){var d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes());}
   function status(s){
     var l=[];
@@ -6337,7 +6346,7 @@ var COACH_URL='';
   };
   function nsync(){
     var s=state();
-    var o={mode:s.c.tasks,doneDay:(s.c.tasks&&!s.realLocked)?dk():'',ai:s.c.ai,passUntil:s.c.pass,winFrom:s.w?s.w.from:-1,winTo:s.w?s.w.to:-1,glassUntil:s.c.glass,focus:!!(window.workRunning&&workRunning()&&s.c.tasks),workUntil:(function(){try{var wi=window.workInfo&&workInfo();return wi?wi.deadline:0;}catch(e){return 0;}})(),workTitle:(function(){try{var wi=window.workInfo&&workInfo();return wi?wi.title:'';}catch(e){return '';}})(),breakUntil:s.c.buntil,openCount:s.o.open.length,openFirst:String(s.o.open[0]||'').slice(0,80),vaultHas:!!(window.vaultCount&&vaultCount()>0)};
+    var o={mode:s.c.tasks,doneDay:(s.c.tasks&&!s.realLocked)?dk():'',ai:s.c.ai,passUntil:s.c.pass,winFrom:s.w?s.w.from:-1,winTo:s.w?s.w.to:-1,glassUntil:s.c.glass,focus:!!(window.workRunning&&workRunning()&&s.c.tasks),widget:(function(){try{return JSON.stringify(window.widgetData?widgetData():{});}catch(e){return '{}';}})(),workUntil:(function(){try{var wi=window.workInfo&&workInfo();return wi?wi.deadline:0;}catch(e){return 0;}})(),workTitle:(function(){try{var wi=window.workInfo&&workInfo();return wi?wi.title:'';}catch(e){return '';}})(),breakUntil:s.c.buntil,openCount:s.o.open.length,openFirst:String(s.o.open[0]||'').slice(0,80),vaultHas:!!(window.vaultCount&&vaultCount()>0)};
     try{liveCall('lock',o).then(function(r){var n=!!(r&&r.ok);if(n!==native){native=n;paint();}}).catch(function(){if(native!==false){native=false;paint();}});}catch(e){native=false;}
   }
   function gateCheck(){
