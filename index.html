@@ -4443,7 +4443,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v135</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v136</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -5635,9 +5635,11 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
   function hosts(){return [document.getElementById('floorCard'),document.getElementById('floorDay')].filter(Boolean);}
   function isoD(){var d=new Date(),p=function(q){return (q<10?'0':'')+q;};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
   /* today's deliverables, inside the floor */
-  function work(){var out=[];
+  function blkN(t){var m=String(t||'').match(/(\d+)\s*(x\s*)?(focus|block|blok|period|session|pomodoro)/i);return m?+m[1]:0;}
+  function autoBlocks(){try{var k='ladder_extra_'+isoD(),l=JSON.parse(localStorage.getItem(k)||'[]'),n=wstate().n||0,ch=false;l.forEach(function(o){var b=blkN(o&&o.t);if(b&&!o.d&&n>=b){o.d=true;o.auto=1;ch=true;}});if(ch)localStorage.setItem(k,JSON.stringify(l));}catch(e){}}
+  function work(){autoBlocks();var out=[];
     try{loadGoals().forEach(function(g){(g.actions||[]).forEach(function(a){if(a.type==='timer')return;out.push({t:a.text,done:!!isActionDone(a),tap:"floorTickGoal('"+a.id+"')"});});});}catch(e){}
-    try{var xl=JSON.parse(localStorage.getItem('ladder_extra_'+isoD())||'[]');xl.forEach(function(o,i){if(o&&o.t)out.push({t:o.t,done:!!o.d,tap:'floorTickX('+i+')',x:i});});}catch(e){}
+    try{var xl=JSON.parse(localStorage.getItem('ladder_extra_'+isoD())||'[]');xl.forEach(function(o,i){if(o&&o.t){var b=blkN(o.t);out.push({t:o.t,done:!!o.d,tap:b&&!o.d?'floorBlkTip('+b+')':'floorTickX('+i+')',x:i,blk:b});}});}catch(e){}
     return out;}
   var fEdit=false;
   window.floorInline=function(){fEdit=!fEdit;render();try{if(window.hap)hap('light');}catch(e){}if(fEdit)setTimeout(function(){var d=document.getElementById('floorDay');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});},50);};
@@ -5666,6 +5668,7 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
   window.dumpAdd=function(){var i=document.getElementById('dumpIn');var v=i?i.value.trim():'';if(!v)return;var l=dl();l.push({t:v.slice(0,140),at:Date.now()});ds(l);setTimeout(function(){var n=document.getElementById('dumpIn');if(n)n.focus();},50);};
   window.dumpDel=function(i){var l=dl();l.splice(i,1);ds(l);};
   window.dumpToday=function(i){var l=dl(),o=l[i];if(!o)return;l.splice(i,1);localStorage.setItem('ladder_dump',JSON.stringify(l));var x=xl();x.push({t:o.t});xs(x);try{if(window.hap)hap('success');}catch(e){}};
+  window.floorBlkTip=function(b){var n=wstate().n||0;alert('This one checks itself. You have '+n+' of '+b+' focus blocks. Finish '+(b-n)+' more and it is done.');};
   window.floorTickGoal=function(id){try{toggleGoalAction(id);}catch(e){}setTimeout(function(){render();try{if(window.dayRefresh)dayRefresh();}catch(e){}},50);};
   window.floorTickX=function(i){try{dayX(i);}catch(e){}setTimeout(function(){render();try{if(window.dayRefresh)dayRefresh();}catch(e){}},50);};
   window.floorWake=function(id){var d=data();if(!d[TODAY])d[TODAY]={};if(typeof d[TODAY][id]==='string'){delete d[TODAY][id];}else{var n=new Date(),p=function(q){return (q<10?'0':'')+q;},t=p(n.getHours())+':'+p(n.getMinutes());var it=(items()||[]).filter(function(i){return i.id===id;})[0]||{};var by=mins(it.by||'07:30');d[TODAY][id]=(n.getHours()*60+n.getMinutes()<=by?'ok:':'late:')+t;}save(FK,d);render();try{if(window.hap)hap('success');}catch(e){}};
@@ -5721,7 +5724,7 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
         h+=carryHTML();
         wk.forEach(function(w){var isNow=nxt&&nxt.w===w,ed=w.x!==undefined&&editX===w.x;
           if(ed){h+='<div class="td-card now"><input id="tdEdit" value="'+esc2(w.t)+'" onkeydown="if(event.key===\'Enter\')floorSaveX('+w.x+',this.value)" onblur="floorSaveX('+w.x+',this.value)"><button class="fl-x" aria-label="Remove" onmousedown="event.preventDefault()" onclick="floorDelX('+w.x+')">×</button></div>';return;}
-          h+='<div class="td-card'+(w.done?' on':'')+(isNow?' now':'')+'"><button class="td-c" aria-label="Done" onclick="'+w.tap+'"></button><div class="td-t"'+(!w.done&&w.x!==undefined?' onclick="floorEditX('+w.x+')"':'')+'>'+esc2(w.t)+'<span class="td-s">'+(w.done?'done, proof in':(isNow?'now · tap the circle when done':'tap the text to change it'))+'</span></div>'+(!w.done&&w.x!==undefined?'<button class="fl-x" aria-label="Remove" onclick="floorDelX('+w.x+')">×</button>':'')+'</div>';});
+          h+='<div class="td-card'+(w.done?' on':'')+(isNow?' now':'')+'"><button class="td-c" aria-label="Done" onclick="'+w.tap+'"></button><div class="td-t"'+(!w.done&&w.x!==undefined?' onclick="floorEditX('+w.x+')"':'')+'>'+esc2(w.t)+'<span class="td-s">'+(w.blk?(w.done?'done, '+w.blk+' blocks':'checks itself · '+Math.min(wn,w.blk)+' of '+w.blk+' blocks'):(w.done?'done, proof in':(isNow?'now · tap the circle when done':'tap the text to change it')))+'</span></div>'+(!w.done&&w.x!==undefined?'<button class="fl-x" aria-label="Remove" onclick="floorDelX('+w.x+')">×</button>':'')+'</div>';});
         h+='<div class="fl-add"><input id="flAddIn" placeholder="'+esc2(wk.length?'One more? '+exN(TODO_EX,wk.length):'What do you want done today? Like: '+exN(TODO_EX,0).toLowerCase())+'" onkeydown="if(event.key===\'Enter\')floorAddX()"><button onclick="floorAddX()">ADD</button></div>'
           +(wk.length>4?'<div class="fl-s" style="margin:4px 0 0;color:#ff9b6b">That is a lot for one day. Three that get done beat six that do not.</div>':'')
           +'<button class="fl-edit" style="color:var(--lime);margin:4px 0 8px" onclick="aiTodoOpen()">Help me write today\'s to dos</button>'
@@ -6852,12 +6855,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     var o=el();var t=(document.getElementById('proofTxt')||{}).value;if(t!=null&&cur)cur.text=t;
     o.innerHTML='<div class="pf-k">PROOF.</div><div class="cp-why" style="margin:0 0 14px">This morning you said this would exist:</div><div class="pf-promise">'+E(cur.promise)+'</div>'
       +'<div class="cp-lab">What exists now?</div><textarea id="proofTxt" class="pf-ta" placeholder="A number, a name, a link. Like: 10 sent, last one to Bakkerij De Jong">'+E(cur.text||'')+'</textarea>'
-      +(photo?'<img class="pf-img" src="'+photo+'" alt="Your proof photo"><button class="cp-btn ghost" onclick="proofPhoto()">Other photo</button>':'<button class="cp-btn ghost" onclick="proofPhoto()">ADD A PHOTO AS PROOF</button>')
+      +(photo?'<img class="pf-img" src="'+photo+'" alt="Your proof photo"><button class="cp-btn ghost" onclick="proofPhoto()">Other photo</button>':'<button class="cp-btn ghost" onclick="proofPhoto()">ADD A PHOTO (OPTIONAL)</button>')
       +'<button class="cp-btn" style="margin-top:12px" onclick="proofCheck()">'+(busy?'CHECKING...':'CHECK MY PROOF')+'</button>'
       +(note?'<div class="cp-why" style="margin:12px 0 0;color:'+(bad?'var(--red)':'var(--lime)')+'">'+E(note)+'</div>':'')
+      +(tries>0&&words(cur.text)>=3?'<button class="cp-btn ghost" style="margin-top:10px" onclick="proofAnyway()">IT IS DONE. CHECK IT OFF</button><div class="cp-why" style="margin:6px 0 0;font-size:.75rem">Only you know if it is true.</div>':'')
       +'<button class="fl-edit" style="margin-top:18px" onclick="proofClose()">Not done yet</button>';
   }
-  function open(key,promise,onOk){cur={key:key,promise:promise,text:'',onOk:onOk};photo='';note='';bad=false;busy=false;paint();el().classList.add('on');}
+  var tries=0;window.proofAnyway=function(){if(!cur)return;cur.text=(document.getElementById('proofTxt')||{}).value||cur.text;accept('Checked off by you.');};
+  function open(key,promise,onOk){tries=0;cur={key:key,promise:promise,text:'',onOk:onOk};photo='';note='';bad=false;busy=false;paint();el().classList.add('on');}
   window.proofClose=function(){if(ov)ov.classList.remove('on');cur=null;photo='';};
   window.proofPhoto=function(){el();var i=document.getElementById('proofIn');if(i){i.value='';i.click();}};
   function words(t){return (t||'').trim().split(/\s+/).filter(Boolean).length;}
@@ -6871,15 +6876,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   window.proofCheck=function(){
     if(busy||!cur)return;var t=(document.getElementById('proofTxt')||{}).value||'';cur.text=t;
     if(words(t)<3){note='Write what exists. At least a few words, with a number or a name.';bad=true;paint();return;}
-    if(!photo){note='Add a photo as proof. A screenshot counts.';bad=true;paint();return;}
     busy=true;note='';paint();
     var ctl=new AbortController();var to=setTimeout(function(){ctl.abort();},20000);
     fetch(API_BASE+'/api/proof',{method:'POST',headers:ladderHeaders(),signal:ctl.signal,body:JSON.stringify({promise:cur.promise,proof:t,image:photo})})
       .then(function(r){return r.ok?r.json():Promise.reject(r.status);})
-      .then(function(p){clearTimeout(to);busy=false;if(p&&p.ok){accept(p.note);}else{note=(p&&p.note)||'Not specific enough yet.';bad=true;paint();}})
+      .then(function(p){clearTimeout(to);busy=false;if(p&&p.ok){accept(p.note);}else{tries++;note=(p&&p.note)||'Not specific enough yet.';bad=true;paint();}})
       .catch(function(){clearTimeout(to);busy=false;
         /* offline: still demand something specific */
-        if(/\d/.test(t)&&words(t)>=3){accept('Checked offline.');}else{note='No connection to check it. Add a number to your proof and try again.';bad=true;paint();}});
+        if(/\d/.test(t)&&words(t)>=3){accept('Checked offline.');}else{tries++;note='No connection to check it. Add a number, or check it off yourself.';bad=true;paint();}});
   };
   /* photos go to the device only */
   var pdb=null;function popen(cb){if(pdb)return cb(pdb);try{var r=indexedDB.open('ladder_proofs',1);r.onupgradeneeded=function(){r.result.createObjectStore('p');};r.onsuccess=function(){pdb=r.result;cb(pdb);};r.onerror=function(){cb(null);};}catch(e){cb(null);}}
