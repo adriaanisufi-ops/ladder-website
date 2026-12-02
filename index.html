@@ -3612,6 +3612,9 @@ document.addEventListener('click',function(e){
 });
 
 // ── TIMER ENGINE (shared by goal timers + free timers) ──
+/* examples that change, so nobody reads the same line every day */
+var LADDER_EX=['3 pages of my plan written','1 job application sent','Chapter 4 studied','5 photos edited','1 video posted','Desk cleaned','2 calls made','Budget for this month written','Inbox at zero','1 page of my essay written','30 minutes of running done','1 offer sent to a client','Room cleaned','3 messages answered','Homework for Thursday done','10 pages read','1 song idea recorded','Website homepage text written'];
+function ladderEx(salt){var d=new Date();return LADDER_EX[(d.getDate()*5+d.getMonth()*3+(salt||0))%LADDER_EX.length];}
 function fmtHMS(totalSec){
   totalSec=Math.max(0,Math.round(totalSec));
   var h=Math.floor(totalSec/3600);
@@ -4071,7 +4074,7 @@ function buildGoalsList(){
           +(done?'<span style="font-family:\'IBM Plex Mono\',monospace;font-size:0.6rem;color:var(--lime);margin-left:auto;">done</span>':'')
         +'</div>';
       }).join(''):'<div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.9rem;color:rgba(244,240,232,.5);line-height:1.4;padding:4px 0 8px">No deliverables yet. A deliverable is something that must exist, specific and finishable, with a number.</div>')
-      +'<div class="wk-add" style="margin:10px 0 4px"><input class="wk-in" id="dAdd_'+g.id+'" placeholder="10 outreach messages sent" onkeydown="if(event.key===\'Enter\')addDeliverable(\''+g.id+'\')"><button class="cp-btn" onclick="addDeliverable(\''+g.id+'\')">ADD</button></div>'
+      +'<div class="wk-add" style="margin:10px 0 4px"><input class="wk-in" id="dAdd_'+g.id+'" placeholder="Like: '+ladderEx(String(g.id).length+((g.deliverables||g.actions||[]).length||0))+'" onkeydown="if(event.key===\'Enter\')addDeliverable(\''+g.id+'\')"><button class="cp-btn" onclick="addDeliverable(\''+g.id+'\')">ADD</button></div>'
       +metricHTML(g)
 
       +((g.rules&&g.rules.length)||g.reward||g.punish?'<div style="margin:12px 0 4px;font-family:\'IBM Plex Sans\',sans-serif;font-size:.88rem;line-height:1.5;color:rgba(244,240,232,.7)">'
@@ -4443,7 +4446,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v137</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v138</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -6150,8 +6153,8 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
   function rowForm(key,area){
     return '<div style="margin:0 0 14px 44px">'
       +'<div class="cp-lab" style="margin-top:0">What will exist when time is up?</div>'
-      +'<div class="cp-why" style="margin:0 0 8px">A number and a thing. 10 messages sent. 1 offer page written. Not "working on '+E(area.toLowerCase())+'".</div>'
-      +'<textarea class="cp-ta s" id="dayWhat" placeholder="10 messages sent" oninput="dayDraftIn(this.value)">'+E(draft!==null?draft:prefill(key))+'</textarea>'
+      +'<div class="cp-why" style="margin:0 0 8px">A number and a thing. '+ladderEx(1)+'. '+ladderEx(7)+'. Not "working on '+E(area.toLowerCase())+'".</div>'
+      +'<textarea class="cp-ta s" id="dayWhat" placeholder="'+ladderEx(2)+'" oninput="dayDraftIn(this.value)">'+E(draft!==null?draft:prefill(key))+'</textarea>'
       +'<button class="cp-btn ghost lime" id="daySharpBtn" style="margin-top:8px" onclick="daySharpen()"'+(aiBusy?' disabled':'')+'>'+sharpLabel(draft!==null?draft:prefill(key))+'</button>'
       +(aiAdvice?'<div class="wk-rev" style="margin:10px 0 8px">'+E(aiAdvice)+'</div>':'')
       +(aiQs.length?'<div class="wk-rev" style="margin:0 0 8px;border-left-color:rgba(244,240,232,.25)">'+aiQs.map(function(q){return '<div style="margin:2px 0 8px;color:rgba(244,240,232,.85)">'+E(q)+'</div>';}).join('')+'<div>Answer by changing your own line above. Nobody writes it for you.</div></div>':'')
@@ -6231,7 +6234,7 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
     }catch(e){aiAdvice='You are offline or the coach is busy. Check it yourself: is there a number, a thing you can point at, and can it be finished within your time?';aiOpts=[];aiQs=[];}
     aiBusy=false;render();};
   function go(by){var w=document.getElementById('dayWhat'),txt=w?w.value.trim():'';
-    if(txt.length<4||!hasNum(txt)){msg='Put a number in it. What exactly will exist? 10 messages sent, not outreach.';draft=txt;render();return;}
+    if(txt.length<4||!hasNum(txt)){msg='Put a number in it. What exactly will exist? Like '+ladderEx(3)+', not just working on it.';draft=txt;render();return;}
     var t=document.getElementById('todayTask'),b=document.getElementById('todayBy');if(t)t.value=txt;
     if(typeof by==='number')byIn(by);else if(b)b.value=by;
     startPlan();
@@ -6854,7 +6857,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   function paint(){
     var o=el();var t=(document.getElementById('proofTxt')||{}).value;if(t!=null&&cur)cur.text=t;
     o.innerHTML='<div class="pf-k">PROOF.</div><div class="cp-why" style="margin:0 0 14px">This morning you said this would exist:</div><div class="pf-promise">'+E(cur.promise)+'</div>'
-      +'<div class="cp-lab">What exists now?</div><textarea id="proofTxt" class="pf-ta" placeholder="A number, a name, a link. Like: 10 sent, last one to Bakkerij De Jong">'+E(cur.text||'')+'</textarea>'
+      +'<div class="cp-lab">What exists now?</div><textarea id="proofTxt" class="pf-ta" placeholder="A number, a name, a link. Like: '+ladderEx(4)+'">'+E(cur.text||'')+'</textarea>'
       +(photo?'<img class="pf-img" src="'+photo+'" alt="Your proof photo"><button class="cp-btn ghost" onclick="proofPhoto()">Other photo</button>':'<button class="cp-btn ghost" onclick="proofPhoto()">ADD A PHOTO (OPTIONAL)</button>')
       +'<button class="cp-btn" style="margin-top:12px" onclick="proofCheck()">'+(busy?'CHECKING...':'CHECK MY PROOF')+'</button>'
       +(note?'<div class="cp-why" style="margin:12px 0 0;color:'+(bad?'var(--red)':'var(--lime)')+'">'+E(note)+'</div>':'')
