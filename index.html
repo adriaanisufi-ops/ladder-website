@@ -4405,7 +4405,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v129</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v130</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -6307,6 +6307,8 @@ var COACH_URL='';
   var BREAKS=2,BREAK_MIN=5;
   function breaksLeft(){var c=cfg();return c.bday===dk()?Math.max(0,BREAKS-c.bused):BREAKS;}
   function breakN(){return +(localStorage.getItem('ladder_break_n')||0);}
+  /* once, for testing on 2 December 2026: the two breaks of today come back */
+  (function(){try{if(dk()==='2026-12-02'&&!localStorage.getItem('ladder_brk_reset_1202')){localStorage.setItem('ladder_brk_reset_1202','1');var c=cfg();c.bused=0;c.buntil=0;put(c);}}catch(e){}})();
   window.lockBreakState=function(){var c=cfg();return {lock:c.tasks,left:breaksLeft(),on:Date.now()<c.buntil,until:c.buntil,apps:breakN()};};
   window.lockBreak=function(){var c=cfg();if(Date.now()<c.buntil)return;if(breaksLeft()<=0)return;
     if(c.bday!==dk()){c.bday=dk();c.bused=0;}c.bused++;c.buntil=Date.now()+BREAK_MIN*60000;put(c);
