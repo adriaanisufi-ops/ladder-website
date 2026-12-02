@@ -4443,7 +4443,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v136</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v137</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -5724,7 +5724,7 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
         h+=carryHTML();
         wk.forEach(function(w){var isNow=nxt&&nxt.w===w,ed=w.x!==undefined&&editX===w.x;
           if(ed){h+='<div class="td-card now"><input id="tdEdit" value="'+esc2(w.t)+'" onkeydown="if(event.key===\'Enter\')floorSaveX('+w.x+',this.value)" onblur="floorSaveX('+w.x+',this.value)"><button class="fl-x" aria-label="Remove" onmousedown="event.preventDefault()" onclick="floorDelX('+w.x+')">×</button></div>';return;}
-          h+='<div class="td-card'+(w.done?' on':'')+(isNow?' now':'')+'"><button class="td-c" aria-label="Done" onclick="'+w.tap+'"></button><div class="td-t"'+(!w.done&&w.x!==undefined?' onclick="floorEditX('+w.x+')"':'')+'>'+esc2(w.t)+'<span class="td-s">'+(w.blk?(w.done?'done, '+w.blk+' blocks':'checks itself · '+Math.min(wn,w.blk)+' of '+w.blk+' blocks'):(w.done?'done, proof in':(isNow?'now · tap the circle when done':'tap the text to change it')))+'</span></div>'+(!w.done&&w.x!==undefined?'<button class="fl-x" aria-label="Remove" onclick="floorDelX('+w.x+')">×</button>':'')+'</div>';});
+          h+='<div class="td-card'+(w.done?' on':'')+(isNow?' now':'')+'"><button class="td-c" aria-label="Done" onclick="'+w.tap+'"></button><div class="td-t"'+(!w.done&&w.x!==undefined?' onclick="floorEditX('+w.x+')"':'')+'>'+esc2(w.t)+'<span class="td-s">'+(w.blk?(w.done?'done, '+w.blk+' blocks':'checks itself · '+Math.min(wn,w.blk)+' of '+w.blk+' blocks'):(w.done?'done':((window.todoCredits&&todoCredits()>0)?'block done · tap the circle to check it off':(isNow?'now · check off after a focus block':'tap the text to change it'))))+'</span></div>'+(!w.done&&w.x!==undefined?'<button class="fl-x" aria-label="Remove" onclick="floorDelX('+w.x+')">×</button>':'')+'</div>';});
         h+='<div class="fl-add"><input id="flAddIn" placeholder="'+esc2(wk.length?'One more? '+exN(TODO_EX,wk.length):'What do you want done today? Like: '+exN(TODO_EX,0).toLowerCase())+'" onkeydown="if(event.key===\'Enter\')floorAddX()"><button onclick="floorAddX()">ADD</button></div>'
           +(wk.length>4?'<div class="fl-s" style="margin:4px 0 0;color:#ff9b6b">That is a lot for one day. Three that get done beat six that do not.</div>':'')
           +'<button class="fl-edit" style="color:var(--lime);margin:4px 0 8px" onclick="aiTodoOpen()">Help me write today\'s to dos</button>'
@@ -6892,15 +6892,25 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   var _tga=window.toggleGoalAction;
   if(typeof _tga==='function')window.toggleGoalAction=function(id){
     var on=false;try{on=!!(S.goalActions&&S.goalActions[TODAY]&&S.goalActions[TODAY][id]);}catch(e){}
-    if(on)return _tga(id);
-    var txt=id;try{loadGoals().forEach(function(g){(g.actions||[]).forEach(function(a){if(a.id===id)txt=a.text;});});}catch(e){}
-    open(id,promiseFor(id,txt),function(){_tga(id);});
+    if(on){unuse();return _tga(id);}
+    gate(function(){_tga(id);});
   };
   var _dx=window.dayX;
   if(typeof _dx==='function')window.dayX=function(i){
-    var l=jg('ladder_extra_'+iso(),[]);if(!l[i])return;if(l[i].d)return _dx(i);
-    open('x'+i,promiseFor('x'+i,l[i].t),function(){_dx(i);});
+    var l=jg('ladder_extra_'+iso(),[]);if(!l[i])return;if(l[i].d){unuse();return _dx(i);}
+    gate(function(){_dx(i);});
   };
+  /* v137: no photos. Every finished 30 minute focus block lets you check off one to do. */
+  function used(){return +(localStorage.getItem('ladder_checks_'+iso())||0);}
+  function setUsed(n){try{localStorage.setItem('ladder_checks_'+iso(),String(Math.max(0,n)));}catch(e){}}
+  function unuse(){setUsed(used()-1);}
+  window.todoCredits=function(){var n=0;try{n=window.workBlocks?workBlocks().n:0;}catch(e){}return Math.max(0,n-used());};
+  function gate(fn){if(todoCredits()>0){setUsed(used()+1);try{fn();}catch(e){}try{if(window.hap)hap('success');}catch(e){}try{if(window.lockRefresh)lockRefresh();}catch(e){}return;}
+    var o=el(),b=window.workBlocks?workBlocks():{n:0,run:false};
+    o.innerHTML='<div class="pf-k">FIRST A<br>FOCUS BLOCK.</div><div class="cp-why" style="margin:0 0 14px;font-size:1rem;line-height:1.55">You check off a to do after you did the work. Every finished block of 30 minutes lets you check off one to do.<br><br>'+(b.run?'Your block is running. Finish it, then come back and tap this to do.':'You have '+b.n+' blocks today and used them all. Start a new one.')+'</div>'
+      +(b.run?'':'<button class="cp-btn" onclick="proofClose();floorWork();focusOpen()">START 30 MIN</button>')
+      +'<button class="fl-edit" style="margin-top:18px" onclick="proofClose()">Close</button>';
+    o.classList.add('on');}
 })();
 
 /* v123: AI help for today's to dos. Scariest first, fits in your work hours. */
