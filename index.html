@@ -4446,7 +4446,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v138</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v139</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -5508,13 +5508,17 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
   function workMs(){var w=wstate();return (w.n||0)*BLOCK+curMs();}
   function hm(ms){var m=Math.floor(ms/60000);return Math.floor(m/60)+':'+((m%60)<10?'0':'')+(m%60);}
   /* a block is done: tally it, stop the clock, open the phone again */
-  function blockCheck(){var w=wstate();if(!w.run)return false;if(curMs()<BLOCK)return false;w.n=(w.n||0)+1;w.ms=0;w.run=0;save(wkey(),w);
+  function blockCheck(){var w=wstate();if(!w.run)return false;if(curMs()<BLOCK)return false;w.n=(w.n||0)+1;w.ms=0;w.run=0;save(wkey(),w);try{if(window.lockRelockEnd)lockRelockEnd();}catch(e){}
     try{if(window.hap)hap('success');}catch(e){}workLive();try{if(window.lockRefresh)lockRefresh();}catch(e){}render();try{if(window.focusPaint)focusPaint();}catch(e){}return true;}
   window.workBlocks=function(){return {n:wstate().n||0,goal:blocksGoal(),run:!!wstate().run,cur:curMs(),block:BLOCK};};
   window.workRunning=function(){return !!wstate().run;};
   function mmss(ms){var t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+((t%60)<10?'0':'')+(t%60);}
   setInterval(function(){var e=document.getElementById('brkLeft');if(!e)return;var b=window.lockBreakState&&lockBreakState();if(!b||!b.on){try{render();focusPaint();}catch(x){}return;}e.textContent='Phone open · '+mmss(b.until-Date.now());},1000);
   function brkLine(){var b=null;try{b=window.lockBreakState?lockBreakState():null;}catch(e){}if(!b||!b.lock)return '';
+    var rs=null;try{rs=window.lockRelockState?lockRelockState():null;}catch(e){}
+    var st0='display:inline-block;font-family:\'IBM Plex Mono\',monospace;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;padding:8px 12px;border:1px solid ';
+    if(rs&&rs.on)return '<div style="display:flex;justify-content:flex-end;margin:0 0 10px"><span style="'+st0+'var(--lime);color:var(--lime)">Locked until your next block</span></div>';
+    if(rs&&rs.can&&!(window.workRunning&&workRunning()))return '<div style="display:flex;justify-content:flex-end;margin:0 0 10px"><button style="'+st0+'var(--lime);background:var(--lime);color:#000;cursor:pointer" onclick="lockRelock()">Lock my phone again</button></div>';
     var st='display:inline-block;font-family:\'IBM Plex Mono\',monospace;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;padding:8px 12px;border:1px solid ';
     if(b.on){var m=Math.max(0,Math.ceil((b.until-Date.now())/60000));return '<div style="display:flex;justify-content:flex-end;gap:8px;margin:0 0 10px"><span id="brkLeft" style="'+st+'var(--lime);color:var(--lime)">Phone open · '+mmss(b.until-Date.now())+'</span><button style="'+st+'var(--lime);background:var(--lime);color:var(--black);cursor:pointer" onclick="lockBreakEnd()">Back to work</button></div>';}
     if(window.workRunning&&workRunning())return '<div style="display:flex;justify-content:flex-end;margin:0 0 10px"><span style="'+st+'#333;color:#666">Break after this block</span></div>';
@@ -6440,7 +6444,7 @@ var COACH_URL='';
   function jget(k,f){try{var v=JSON.parse(localStorage.getItem(k)||'');return v==null?f:v;}catch(e){return f;}}
   function E(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
   function wc(t){t=(t||'').trim();return t?t.split(/\s+/).length:0;}
-  function cfg(){var c=jget('ladder_lock',{});return {tasks:!!c.tasks,ai:!!c.ai,pass:+c.pass||0,glass:+c.glass||0,bday:c.bday||'',bused:+c.bused||0,buntil:+c.buntil||0};}
+  function cfg(){var c=jget('ladder_lock',{});return {relock:c.relock||'',tasks:!!c.tasks,ai:!!c.ai,pass:+c.pass||0,glass:+c.glass||0,bday:c.bday||'',bused:+c.bused||0,buntil:+c.buntil||0};}
   var BREAKS=2,BREAK_MIN=5;
   function breaksLeft(){var c=cfg();return c.bday===dk()?Math.max(0,BREAKS-c.bused):BREAKS;}
   function breakN(){return +(localStorage.getItem('ladder_break_n')||0);}
@@ -6464,7 +6468,7 @@ var COACH_URL='';
   }
   function win(){try{return window.ruleWindow?ruleWindow():null;}catch(e){return null;}}
   function debtKm(){try{return (window.hkOn&&hkOn())?(+S.kmDebt||0):0;}catch(e){return 0;}}
-  function state(){var c=cfg(),o=items(),w=win(),db=debtKm(),tl=o.total===0||o.open.length>0||db>0,out=!!(w&&!inRuleWindow(w)),gl=Date.now()<c.glass;return {c:c,o:o,w:w,debt:db,glass:gl,realLocked:c.tasks&&tl,taskLocked:c.tasks&&tl&&!gl,outside:out&&!gl,locked:c.tasks&&(tl||out)&&!gl,aiLocked:c.ai&&Date.now()>c.pass};}
+  function state(){var c=cfg(),o=items(),w=win(),db=debtKm(),tl=o.total===0||o.open.length>0||db>0,out=!!(w&&!inRuleWindow(w)),gl=Date.now()<c.glass,rk=c.tasks&&c.relock===dk();return {c:c,o:o,w:w,debt:db,glass:gl,rk:rk,realLocked:c.tasks&&tl,taskLocked:c.tasks&&(tl||rk)&&!gl,outside:out&&!gl,locked:c.tasks&&(tl||out||rk)&&!gl,aiLocked:c.ai&&Date.now()>c.pass};}
   window.lockRefresh=function(){nsync();paint();try{if(window.refreshTiles)refreshTiles();}catch(e){}};
   var wsT=0;window.widgetSync=function(){clearTimeout(wsT);wsT=setTimeout(function(){try{nsync();}catch(e){}},800);};
   function hhmm(ms){var d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes());}
@@ -6486,7 +6490,7 @@ var COACH_URL='';
   };
   function nsync(){
     var s=state();
-    var o={mode:s.c.tasks,doneDay:(s.c.tasks&&!s.realLocked)?dk():'',ai:s.c.ai,passUntil:s.c.pass,winFrom:s.w?s.w.from:-1,winTo:s.w?s.w.to:-1,glassUntil:s.c.glass,focus:!!(window.workRunning&&workRunning()&&s.c.tasks),widget:(function(){try{return JSON.stringify(window.widgetData?widgetData():{});}catch(e){return '{}';}})(),workUntil:(function(){try{var wi=window.workInfo&&workInfo();return wi?wi.deadline:0;}catch(e){return 0;}})(),workTitle:(function(){try{var wi=window.workInfo&&workInfo();return wi?wi.title:'';}catch(e){return '';}})(),breakUntil:s.c.buntil,openCount:s.o.open.length,openFirst:String(s.o.open[0]||'').slice(0,80),vaultHas:!!(window.vaultCount&&vaultCount()>0)};
+    var o={mode:s.c.tasks,doneDay:(s.c.tasks&&!s.realLocked&&!s.rk)?dk():'',relock:!!s.rk,ai:s.c.ai,passUntil:s.c.pass,winFrom:s.w?s.w.from:-1,winTo:s.w?s.w.to:-1,glassUntil:s.c.glass,focus:!!(window.workRunning&&workRunning()&&s.c.tasks),widget:(function(){try{return JSON.stringify(window.widgetData?widgetData():{});}catch(e){return '{}';}})(),workUntil:(function(){try{var wi=window.workInfo&&workInfo();return wi?wi.deadline:0;}catch(e){return 0;}})(),workTitle:(function(){try{var wi=window.workInfo&&workInfo();return wi?wi.title:'';}catch(e){return '';}})(),breakUntil:s.c.buntil,openCount:s.o.open.length,openFirst:String(s.o.open[0]||'').slice(0,80),vaultHas:!!(window.vaultCount&&vaultCount()>0)};
     try{liveCall('lock',o).then(function(r){var n=!!(r&&r.ok);if(n!==native){native=n;paint();}}).catch(function(){if(native!==false){native=false;paint();}});}catch(e){native=false;}
   }
   function gateCheck(){
@@ -6560,6 +6564,7 @@ var COACH_URL='';
       +'<div class="lk-row"><div><div class="tl-t">Phone lock</div><div class="cp-why" style="margin:4px 0 0">Your chosen apps stay closed until the deliverables for today are done.'+(s.w?' After that they only open '+s.w.fromTxt+' to '+s.w.toTxt+', your social window rule.':'')+'</div>'+hint+'</div><button class="lk-sw'+(s.c.tasks?' on':'')+'" id="lkSwTasks" aria-label="Phone lock" aria-pressed="'+s.c.tasks+'" onclick="lockToggle(\'tasks\')"><i></i></button></div>'
       +'<div class="lk-row"><div><div class="tl-t">Think first</div><div class="cp-why" style="margin:4px 0 0">Your AI apps stay closed until you have written your own answer. Then they open for 15 minutes.</div></div><button class="lk-sw'+(s.c.ai?' on':'')+'" id="lkSwAi" aria-label="Think first" aria-pressed="'+s.c.ai+'" onclick="lockToggle(\'ai\')"><i></i></button></div>'
       +'<div class="cp-lab">Right now</div><div class="cp-why" style="margin:0 0 6px;color:rgba(244,240,232,.85)">'+status(s)+'</div>'
+      +(s.rk?'<div class="cp-why" style="margin:6px 0 10px;color:var(--lime)">Locked again by you. Your apps open when your next focus block of 30 minutes is finished.</div>':(s.c.tasks&&!s.realLocked?'<button class="cp-btn" style="margin:6px 0 10px" onclick="lockRelock()">LOCK AGAIN UNTIL MY NEXT BLOCK</button>':''))
       +glassHTML(s)
       +stHTML()
       +'<button class="cp-btn ghost" onclick="lockPreview(\'tasks\')">See the lock screen</button><button class="cp-btn ghost" onclick="lockPreview(\'ai\')">See the think first screen</button>'
@@ -6593,6 +6598,10 @@ var COACH_URL='';
     setTimeout(function(){glassMsg='';nsync();paint();try{if(window.refreshTiles)refreshTiles();}catch(e){}},GLASS_MIN*60000+2000);setTimeout(function(){try{if(window.liveEnd)liveEnd();}catch(e){}},GLASS_MIN*60000+2500);
   };
   /* done with what you needed: close the glass yourself, the km stay */
+  /* done for the day but want the phone shut again: locked until your next focus block is finished */
+  window.lockRelock=function(){var c=cfg();if(!c.tasks)return;c.relock=dk();put(c);try{if(window.hap)hap('heavy');}catch(e){}nsync();paint();try{if(window.floorRender)floorRender();}catch(e){}try{if(window.refreshTiles)refreshTiles();}catch(e){}};
+  window.lockRelockEnd=function(){var c=cfg();if(!c.relock)return;c.relock='';put(c);nsync();paint();try{if(window.floorRender)floorRender();}catch(e){}};
+  window.lockRelockState=function(){var s=state();return {can:s.c.tasks&&!s.realLocked&&!s.rk,on:!!s.rk};};
   window.lockGlassEnd=function(){var c=cfg();if(Date.now()>=c.glass)return;c.glass=0;put(c);try{if(window.liveEnd)liveEnd();}catch(e){}glassMsg='Locked again. Good.';try{if(window.hap)hap('medium');}catch(e){}nsync();paint();try{if(window.refreshTiles)refreshTiles();}catch(e){}try{if(window.floorRender)floorRender();}catch(e){}};
   window.lockBreakEnd=function(){var c=cfg();if(Date.now()>=c.buntil)return;c.buntil=0;put(c);try{if(window.liveEnd)liveEnd();}catch(e){}try{if(window.hap)hap('medium');}catch(e){}nsync();paint();try{if(window.floorRender)floorRender();}catch(e){}};
   window.lockGlassTell=function(){
