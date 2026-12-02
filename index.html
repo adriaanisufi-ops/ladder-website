@@ -4405,7 +4405,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v130</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v131</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -5468,9 +5468,11 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
     try{if(window.hap)hap('success');}catch(e){}workLive();try{if(window.lockRefresh)lockRefresh();}catch(e){}render();try{if(window.focusPaint)focusPaint();}catch(e){}return true;}
   window.workBlocks=function(){return {n:wstate().n||0,goal:blocksGoal(),run:!!wstate().run,cur:curMs(),block:BLOCK};};
   window.workRunning=function(){return !!wstate().run;};
+  function mmss(ms){var t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+((t%60)<10?'0':'')+(t%60);}
+  setInterval(function(){var e=document.getElementById('brkLeft');if(!e)return;var b=window.lockBreakState&&lockBreakState();if(!b||!b.on){try{render();focusPaint();}catch(x){}return;}e.textContent='Phone open · '+mmss(b.until-Date.now());},1000);
   function brkLine(){var b=null;try{b=window.lockBreakState?lockBreakState():null;}catch(e){}if(!b||!b.lock)return '';
     var st='display:inline-block;font-family:\'IBM Plex Mono\',monospace;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;padding:8px 12px;border:1px solid ';
-    if(b.on){var m=Math.max(0,Math.ceil((b.until-Date.now())/60000));return '<div style="display:flex;justify-content:flex-end;gap:8px;margin:0 0 10px"><span style="'+st+'var(--lime);color:var(--lime)">Phone open · '+m+' min</span><button style="'+st+'var(--lime);background:var(--lime);color:var(--black);cursor:pointer" onclick="lockBreakEnd()">Back to work</button></div>';}
+    if(b.on){var m=Math.max(0,Math.ceil((b.until-Date.now())/60000));return '<div style="display:flex;justify-content:flex-end;gap:8px;margin:0 0 10px"><span id="brkLeft" style="'+st+'var(--lime);color:var(--lime)">Phone open · '+mmss(b.until-Date.now())+'</span><button style="'+st+'var(--lime);background:var(--lime);color:var(--black);cursor:pointer" onclick="lockBreakEnd()">Back to work</button></div>';}
     return '<div style="display:flex;justify-content:flex-end;margin:0 0 10px"><button style="'+st+(b.left?'var(--lime);color:var(--lime)':'#333;color:#666')+';background:none;cursor:pointer" onclick="lockBreak()">'+(b.left?'Open phone 5 min · '+b.left+' left':'No breaks left today')+'</button></div>';}
   /* what the home screen widgets show */
   window.widgetData=function(){var w=wstate(),out={n:w.n||0,goal:blocksGoal(),until:0,todos:[],am:0,amT:0,km:0};
@@ -5763,6 +5765,8 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
       L.push({id:'f'+tp.id,title:tp.name,start:now-el*1000,deadline:now-el*1000+tp.minutes*60000,screen:fsc?fsc.id:'s-goals'});
     });}catch(e){}
     try{var wi=window.workInfo&&workInfo();if(wi)L.push(wi);}catch(e){}
+    try{var bs=window.lockBreakState&&lockBreakState();if(bs&&bs.on)L.push({id:'break',title:'Phone open. Locks again by itself',start:bs.until-5*60000,deadline:bs.until,screen:'s-morning'});}catch(e){}
+    try{var gs=window.lockGlassState&&lockGlassState();if(gs&&gs.on)L.push({id:'glass',title:'Glass broken. Locks again by itself',start:gs.start,deadline:gs.until,screen:'s-morning'});}catch(e){}
     try{var cs=complainState();if(cs.s==='run')L.push({id:'complain',title:'Complain window',start:cs.c.start,deadline:cs.c.start+300000,screen:'s-morning'});}catch(e){}
     try{if(typeof wiringInterval!=='undefined'&&wiringInterval&&wiringEndsAt)L.push({id:'wiring',title:'Wiring',start:wiringEndsAt-wiringDurMin*60000,deadline:wiringEndsAt,screen:'s-wiring'});}catch(e){}
     return L;
@@ -6309,11 +6313,12 @@ var COACH_URL='';
   function breakN(){return +(localStorage.getItem('ladder_break_n')||0);}
   /* once, for testing on 2 December 2026: the two breaks of today come back */
   (function(){try{if(dk()==='2026-12-02'&&!localStorage.getItem('ladder_brk_reset_1202')){localStorage.setItem('ladder_brk_reset_1202','1');var c=cfg();c.bused=0;c.buntil=0;put(c);}}catch(e){}})();
+  window.lockGlassState=function(){var c=cfg();return {on:Date.now()<c.glass,until:c.glass,start:c.glass-GLASS_MIN*60000};};
   window.lockBreakState=function(){var c=cfg();return {lock:c.tasks,left:breaksLeft(),on:Date.now()<c.buntil,until:c.buntil,apps:breakN()};};
   window.lockBreak=function(){var c=cfg();if(Date.now()<c.buntil)return;if(breaksLeft()<=0)return;
-    if(c.bday!==dk()){c.bday=dk();c.bused=0;}c.bused++;c.buntil=Date.now()+BREAK_MIN*60000;put(c);
+    if(c.bday!==dk()){c.bday=dk();c.bused=0;}c.bused++;c.buntil=Date.now()+BREAK_MIN*60000;put(c);try{if(window.liveStart)setTimeout(liveStart,100);}catch(e){}
     try{if(window.hap)hap('medium');}catch(e){}nsync();paint();try{if(window.refreshTiles)refreshTiles();if(window.floorRender)floorRender();}catch(e){}
-    setTimeout(function(){nsync();paint();try{if(window.floorRender)floorRender();}catch(e){}},BREAK_MIN*60000+2000);};
+    setTimeout(function(){nsync();paint();try{if(window.floorRender)floorRender();}catch(e){}},BREAK_MIN*60000+2000);setTimeout(function(){try{if(window.liveEnd)liveEnd();}catch(e){}},BREAK_MIN*60000+2500);};
   window.lockStPickBreak=function(){if(stBusy)return;stBusy=true;stErr='';paint();try{liveCall('stPickBreak',{}).then(function(r){stBusy=false;if(r&&r.tooMany)stErr='Pick at most 2 apps for your break, and no whole categories.';else if(r&&r.ok)localStorage.setItem('ladder_break_n',String((r.apps||0)+(r.sites||0)));paint();nsync();}).catch(function(){stBusy=false;paint();});}catch(e){stBusy=false;}};
   var GLASS_KM=10,GLASS_MIN=30,glassArm=false,glassMsg='';
   function put(c){try{localStorage.setItem('ladder_lock',JSON.stringify(c));}catch(e){}}
@@ -6437,23 +6442,26 @@ var COACH_URL='';
     if(s.locked){h+='<div class="cp-lab">Emergency</div><div class="cp-why" style="margin:0 0 8px">Break the glass and your apps open for '+GLASS_MIN+' minutes. It costs '+GLASS_KM+' km on your debt, walked for real. Freedom has a price.</div>'
       +'<button class="cp-btn ghost" style="border-color:'+(glassArm?'var(--red)':'rgba(255,45,45,.4)')+';color:var(--red)" onclick="lockGlass()">'+(glassArm?'TAP AGAIN. +'+GLASS_KM+' KM, OPEN '+GLASS_MIN+' MIN':'BREAK THE GLASS')+'</button>';}
     if(glassMsg)h+='<div class="cp-why" style="margin:8px 0 0;color:var(--lime)">'+E(glassMsg)+'</div>';
+    if(s.glass)h+='<div id="glassLeft" style="font-family:\'Bebas Neue\',sans-serif;font-size:3.4rem;line-height:1;color:var(--red);margin:14px 0 2px">'+gl(s.c.glass-Date.now())+'</div><div class="cp-why" style="margin:0">Then it locks again by itself.</div>';
     if(s.glass)h+='<button class="cp-btn" style="margin-top:10px" onclick="lockGlassEnd()">LOCK AGAIN NOW</button><button class="cp-btn ghost" onclick="lockGlassTell()">Tell your partner</button>';
     return h;
   }
+  function gl(ms){var t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+((t%60)<10?'0':'')+(t%60);}
+  setInterval(function(){var e=document.getElementById('glassLeft');if(!e)return;var c=cfg();if(Date.now()>=c.glass){paint();return;}e.textContent=gl(c.glass-Date.now());},1000);
   window.lockGlass=function(){
     var s=state();if(!s.locked)return;
     if(!glassArm){glassArm=true;paint();setTimeout(function(){if(glassArm){glassArm=false;paint();}},4000);return;}
-    glassArm=false;var c=cfg();c.glass=Date.now()+GLASS_MIN*60000;put(c);
+    glassArm=false;var c=cfg();c.glass=Date.now()+GLASS_MIN*60000;put(c);try{if(window.liveStart)setTimeout(liveStart,100);}catch(e){}
     try{S.kmDebt=(+S.kmDebt||0)+GLASS_KM;save();updateStats();var st2=document.getElementById('stKm');if(st2)st2.textContent=S.kmDebt+'km';}catch(e){}
     var lg=jget('ladder_glass_log',[]);lg.push({at:Date.now(),km:GLASS_KM});try{localStorage.setItem('ladder_glass_log',JSON.stringify(lg.slice(-200)));}catch(e){}
     glassMsg='Glass broken. '+GLASS_KM+' km added. Your apps open now, until '+hhmm(c.glass)+'.';
     try{if(window.hap)hap('warning');}catch(e){}
     nsync();paint();try{if(window.refreshTiles)refreshTiles();}catch(e){}
-    setTimeout(function(){glassMsg='';nsync();paint();try{if(window.refreshTiles)refreshTiles();}catch(e){}},GLASS_MIN*60000+2000);
+    setTimeout(function(){glassMsg='';nsync();paint();try{if(window.refreshTiles)refreshTiles();}catch(e){}},GLASS_MIN*60000+2000);setTimeout(function(){try{if(window.liveEnd)liveEnd();}catch(e){}},GLASS_MIN*60000+2500);
   };
   /* done with what you needed: close the glass yourself, the km stay */
-  window.lockGlassEnd=function(){var c=cfg();if(Date.now()>=c.glass)return;c.glass=0;put(c);glassMsg='Locked again. Good.';try{if(window.hap)hap('medium');}catch(e){}nsync();paint();try{if(window.refreshTiles)refreshTiles();}catch(e){}try{if(window.floorRender)floorRender();}catch(e){}};
-  window.lockBreakEnd=function(){var c=cfg();if(Date.now()>=c.buntil)return;c.buntil=0;put(c);try{if(window.hap)hap('medium');}catch(e){}nsync();paint();try{if(window.floorRender)floorRender();}catch(e){}};
+  window.lockGlassEnd=function(){var c=cfg();if(Date.now()>=c.glass)return;c.glass=0;put(c);try{if(window.liveEnd)liveEnd();}catch(e){}glassMsg='Locked again. Good.';try{if(window.hap)hap('medium');}catch(e){}nsync();paint();try{if(window.refreshTiles)refreshTiles();}catch(e){}try{if(window.floorRender)floorRender();}catch(e){}};
+  window.lockBreakEnd=function(){var c=cfg();if(Date.now()>=c.buntil)return;c.buntil=0;put(c);try{if(window.liveEnd)liveEnd();}catch(e){}try{if(window.hap)hap('medium');}catch(e){}nsync();paint();try{if(window.floorRender)floorRender();}catch(e){}};
   window.lockGlassTell=function(){
     var t='I broke the glass on my phone lock today. '+GLASS_KM+' km on my debt. Hold me to it.';
     try{if(navigator.share){navigator.share({text:t}).catch(function(){});return;}}catch(e){}
