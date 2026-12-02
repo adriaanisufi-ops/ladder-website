@@ -4405,7 +4405,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v126</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v127</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -5460,16 +5460,18 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
   function workMs(){var w=wstate();return (w.ms||0)+(w.run?Date.now()-w.run:0);}
   function hm(ms){var m=Math.floor(ms/60000);return Math.floor(m/60)+':'+((m%60)<10?'0':'')+(m%60);}
   window.workRunning=function(){return !!wstate().run;};
-  function brkLine(){var b=null;try{b=window.lockBreakState?lockBreakState():null;}catch(e){}if(!b)return '';
-    if(b.on){var m=Math.max(0,Math.ceil((b.until-Date.now())/60000));return '<div class="fl-s" style="margin-top:8px;color:var(--lime)">Phone open. '+m+' min left. <button class="fl-edit" style="margin:0 0 0 8px;color:var(--lime)" onclick="lockBreakEnd()">Back to work now</button></div>';}
-    return '<button class="fl-edit" style="margin:8px 0 0;color:'+(b.left?'var(--lime)':'#777')+'" onclick="lockBreak()">'+(b.left?'Open my phone 5 min ('+b.left+' left today)':'No breaks left today')+'</button>';}
-  function workLive(){var w=wstate();try{
-    if(w.run){var el=(w.ms||0)+(Date.now()-w.run),left=Math.max(60000,hoursGoal()*3600000-el);var first='';try{var o=work().filter(function(x){return !x.done;})[0];if(o)first=o.t;}catch(e){}
-      liveCall('start',{id:'work',title:first?'Work. '+first:'Work',start:Date.now()-el,deadline:Date.now()+left}).catch(function(){});}
-    else liveCall('end',{id:'work'}).catch(function(){});}catch(e){}}
+  function brkLine(){var b=null;try{b=window.lockBreakState?lockBreakState():null;}catch(e){}if(!b||!b.lock)return '';
+    var st='display:inline-block;font-family:\'IBM Plex Mono\',monospace;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;padding:8px 12px;border:1px solid ';
+    if(b.on){var m=Math.max(0,Math.ceil((b.until-Date.now())/60000));return '<div style="display:flex;justify-content:flex-end;gap:8px;margin:0 0 10px"><span style="'+st+'var(--lime);color:var(--lime)">Phone open · '+m+' min</span><button style="'+st+'var(--lime);background:var(--lime);color:var(--black);cursor:pointer" onclick="lockBreakEnd()">Back to work</button></div>';}
+    return '<div style="display:flex;justify-content:flex-end;margin:0 0 10px"><button style="'+st+(b.left?'var(--lime);color:var(--lime)':'#333;color:#666')+';background:none;cursor:pointer" onclick="lockBreak()">'+(b.left?'Open phone 5 min · '+b.left+' left':'No breaks left today')+'</button></div>';}
+  /* the timer hub shows work in the Live Activity, like every other timer */
+  window.workInfo=function(){var w=wstate();if(!w.run)return null;var el=(w.ms||0)+(Date.now()-w.run),left=Math.max(60000,hoursGoal()*3600000-el);var first='';try{var o=work().filter(function(x){return !x.done;})[0];if(o)first=o.t;}catch(e){}
+    return {id:'work',title:first?'Work. '+first:'Work',start:Date.now()-el,deadline:Date.now()+left,screen:'s-morning'};};
+  function workLive(){try{if(window.liveStart)liveStart();}catch(e){}}
   window.floorWork=function(){var w=wstate();if(w.run){w.ms=(w.ms||0)+(Date.now()-w.run);w.run=0;}else{w.run=Date.now();}save(wkey(),w);render();workLive();try{if(window.lockRefresh)lockRefresh();}catch(e){}try{if(window.hap)hap('medium');}catch(e){}};
   /* the work clock ticks in the app too */
-  setInterval(function(){var t=document.getElementById('flWorkTxt');if(t&&wstate().run){t.textContent='Work '+hm(workMs())+' of '+hm(hoursGoal()*3600000);}},15000);
+  function hms(ms){var t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return h+':'+(m<10?'0':'')+m+':'+(x<10?'0':'')+x;}
+  setInterval(function(){if(!wstate().run)return;var g=hoursGoal()*3600000,ms=workMs();var t=document.getElementById('flWorkTxt');if(t)t.textContent=ms>=g?'+'+hms(ms-g):hms(g-ms);var f=document.getElementById('flWorkFill');if(f)f.style.width=Math.min(100,ms/g*100)+'%';},1000);
   /* the old v120 list is replaced once by the easier routine */
   (function(){try{var it=load(IK,null);if(it&&it.some(function(i){return i.t==='Silence, 3 minutes';})){save(IK,ROUTINE.map(function(x,i){return Object.assign({id:'r'+Date.now()+i,time:'',remind:false},x);}));}}catch(e){}})();
   var BORD={am:0,day:1,pm:2,sun:3};
@@ -5593,15 +5595,19 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
       var side=esc2(it.time||'');if(it.k==='wake')side=typeof v==='string'?(late?'up at '+v.slice(5):'up at '+v.slice(3)):'tap when up';if(it.k==='plan')side=planned?wk.length+' written':'write them';
       var attr=it.k==='plan'?' onclick="floorToWork()"':(it.k==='wake'?' onclick="floorWake(\''+esc2(it.id)+'\')"':' data-id="'+esc2(it.id)+'"');
       return '<div class="fl-row'+(on?' on':'')+(late?' broke':'')+(isNow?' now':'')+'"'+attr+'><i></i><div class="fl-t">'+(isNow?'<span class="fl-tag">NOW</span>':'')+esc2(it.t)+'</div><div class="fl-s"'+(late?' style="color:#ff6b6b"':'')+'>'+side+'</div></div>';}
+    h+=brkLine();
     ['am','day','pm','sun'].forEach(function(bk){
       var rows=list.filter(function(i){return blk(i)===bk;});
       if(bk!=='day'&&!rows.length)return;
       h+='<div class="fl-sec">'+BLOCKS[bk].k+'. '+BLOCKS[bk].sub+(bk==='am'?' · '+amDone+'/'+am.length:'')+(bk==='day'?' · '+wkDone+'/'+wk.length+' to dos':'')+'</div>';
       if(bk==='day'){
         var pc=Math.min(100,Math.round(wms/wgoal*100));
-        h+='<div style="padding:12px 0 6px"><div style="display:flex;justify-content:space-between;align-items:baseline"><div class="fl-t" id="flWorkTxt" style="flex:0 0 auto">Work '+hm(wms)+' of '+hm(wgoal)+'</div><button class="fl-build" style="width:auto;margin:0;padding:8px 14px;font-size:1rem;line-height:1.1;flex:0 0 auto" onclick="floorWork()">'+(wRun?'PAUSE':(wms?'GO ON':'START WORK'))+'</button></div>'
-          +'<div style="height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden"><div style="height:100%;width:'+pc+'%;background:'+(wOk?'var(--lime)':'#d4f000aa')+'"></div></div>'
-          +(wRun?'<div class="fl-s" style="margin-top:8px;color:var(--lime)">Work mode is on. Your phone is closed except the apps you allowed.</div>':'')+brkLine()+'</div>';
+        var over=wms>=wgoal;
+        h+='<div class="gtimer'+(wRun?' running':'')+(over?' gt-done':'')+'" style="margin:10px 0 8px"><div class="gtimer-top"><span class="gtimer-label">Work</span><span class="gtimer-target">'+hoursGoal()+'h target</span></div>'
+          +'<div class="gtimer-display" id="flWorkTxt">'+(over?'+'+hms(wms-wgoal):hms(wgoal-wms))+'</div>'
+          +'<div class="gtimer-bar"><div class="gtimer-fill" id="flWorkFill" style="width:'+pc+'%"></div></div>'
+          +'<div class="gtimer-controls"><button class="gt-play'+(wRun?' on':'')+'" onclick="floorWork()">'+(wRun?'&#10073;&#10073; pause':'&#9654; '+(wms?'go on':'start work'))+'</button></div>'
+          +(wRun?'<div class="fl-s" style="margin-top:10px;color:var(--lime)">Work mode is on. Your phone is closed except the apps you allowed.</div>':'')+'</div>';
         wk.forEach(function(w){var isNow=nxt&&nxt.w===w;h+='<div class="fl-row'+(w.done?' on':'')+(isNow?' now':'')+'" onclick="'+w.tap+'"><i></i><div class="fl-t">'+(isNow?'<span class="fl-tag">NOW</span>':'')+esc2(w.t)+'</div><div class="fl-s">'+(w.done?'proof in':'needs proof')+'</div>'+(!w.done&&w.x!==undefined?'<button class="fl-x" aria-label="Remove" onclick="event.stopPropagation();floorDelX('+w.x+')">×</button>':'')+'</div>';});
         h+='<div class="fl-add"><input id="flAddIn" placeholder="Add a to do, like 10 outreach sent" onkeydown="if(event.key===\'Enter\')floorAddX()"><button onclick="floorAddX()">ADD</button></div>'
           +'<button class="fl-edit" style="color:var(--lime);margin:4px 0 8px" onclick="aiTodoOpen()">Help me write today\'s to dos</button>';
@@ -5717,6 +5723,7 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
       var ft=loadFreeTimerState(tp.id);if(!ft.running)return;var el=timerElapsedSec(ft);
       L.push({id:'f'+tp.id,title:tp.name,start:now-el*1000,deadline:now-el*1000+tp.minutes*60000,screen:fsc?fsc.id:'s-goals'});
     });}catch(e){}
+    try{var wi=window.workInfo&&workInfo();if(wi)L.push(wi);}catch(e){}
     try{var cs=complainState();if(cs.s==='run')L.push({id:'complain',title:'Complain window',start:cs.c.start,deadline:cs.c.start+300000,screen:'s-morning'});}catch(e){}
     try{if(typeof wiringInterval!=='undefined'&&wiringInterval&&wiringEndsAt)L.push({id:'wiring',title:'Wiring',start:wiringEndsAt-wiringDurMin*60000,deadline:wiringEndsAt,screen:'s-wiring'});}catch(e){}
     return L;
@@ -6261,7 +6268,7 @@ var COACH_URL='';
   var BREAKS=2,BREAK_MIN=5;
   function breaksLeft(){var c=cfg();return c.bday===dk()?Math.max(0,BREAKS-c.bused):BREAKS;}
   function breakN(){return +(localStorage.getItem('ladder_break_n')||0);}
-  window.lockBreakState=function(){var c=cfg();return {left:breaksLeft(),on:Date.now()<c.buntil,until:c.buntil,apps:breakN()};};
+  window.lockBreakState=function(){var c=cfg();return {lock:c.tasks,left:breaksLeft(),on:Date.now()<c.buntil,until:c.buntil,apps:breakN()};};
   window.lockBreak=function(){var c=cfg();if(Date.now()<c.buntil)return;if(breaksLeft()<=0)return;
     if(c.bday!==dk()){c.bday=dk();c.bused=0;}c.bused++;c.buntil=Date.now()+BREAK_MIN*60000;put(c);
     try{if(window.hap)hap('medium');}catch(e){}nsync();paint();try{if(window.refreshTiles)refreshTiles();if(window.floorRender)floorRender();}catch(e){}
