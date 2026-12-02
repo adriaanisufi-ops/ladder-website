@@ -4405,7 +4405,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v133</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v134</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -5456,7 +5456,7 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
   var BLOCKS={am:{k:'Morning',sub:'Easy start'},day:{k:'Day',sub:'Focus blocks of 30 min. Your to dos get done in them'},pm:{k:'Evening',sub:'Close it'},sun:{k:'Sunday',sub:'Once a week'}};
   /* work is tallied in focus blocks of 30 minutes */
   var BLOCK=30*60000;
-  function blocksGoal(){var h=parseFloat(localStorage.getItem('ladder_blocks_goal')||'5');return isNaN(h)||h<1?5:Math.round(h);}
+  function blocksGoal(){var h=parseFloat(localStorage.getItem('ladder_blocks_goal')||'4');return isNaN(h)||h<1?4:Math.round(h);}
   function hoursGoal(){return blocksGoal()*BLOCK/3600000;}
   function wkey(){return 'ladder_work_'+isoD();}
   function wstate(){var w=load(wkey(),{ms:0,run:0,n:0});if(w.n==null){w.n=Math.floor((w.ms||0)/BLOCK);w.ms=(w.ms||0)%BLOCK;}return w;}
@@ -5493,7 +5493,7 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
     var b=null;try{b=window.lockBreakState?lockBreakState():null;}catch(e){}
     var mono="font-family:'IBM Plex Mono',monospace;letter-spacing:.18em;text-transform:uppercase;";
     o.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><div style="'+mono+'font-size:.7rem;color:var(--lime)">You are working</div><button onclick="focusMin()" style="'+mono+'font-size:.62rem;background:none;border:1px solid #333;color:#888;padding:8px 12px">Routine</button></div>'
-      +'<div>'+(lagGoal()?'<div style="'+mono+'font-size:.62rem;color:#888;margin-bottom:14px">Toward: <span style="color:#f4f0e8">'+esc2(lagGoal())+'</span></div>':'')+'<div style="'+mono+'font-size:.75rem;color:#888;margin-bottom:6px">Focus block '+(n+1)+' of '+g+'</div>'
+      +'<div><div style="'+mono+'font-size:.75rem;color:#888;margin-bottom:6px">Focus block '+(n+1)+' of '+g+'</div>'
       +'<div id="focusTime" style="font-family:\'Bebas Neue\',sans-serif;font-size:min(36vw,240px);line-height:.85;color:var(--lime);letter-spacing:.01em">'+hms(BLOCK-curMs())+'</div>'
       +'<div style="height:4px;background:rgba(255,255,255,.08);margin:18px 0 26px"><div id="focusFill" style="height:100%;background:var(--lime);width:'+Math.min(100,curMs()/BLOCK*100)+'%"></div></div>'
       +(first?'<div style="'+mono+'font-size:.62rem;color:#888;margin-bottom:8px">Now</div><div style="font-family:\'Bebas Neue\',sans-serif;font-size:2.6rem;line-height:1;margin-bottom:14px">'+esc2(first.t)+'</div><button onclick="focusMin();'+first.tap+'" style="'+mono+'font-size:.62rem;background:none;border:1px solid var(--lime);color:var(--lime);padding:10px 14px">Done, show proof</button>'
@@ -5598,16 +5598,6 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
     try{loadGoals().forEach(function(g){(g.actions||[]).forEach(function(a){if(a.type==='timer')return;out.push({t:a.text,done:!!isActionDone(a),tap:"floorTickGoal('"+a.id+"')"});});});}catch(e){}
     try{var xl=JSON.parse(localStorage.getItem('ladder_extra_'+isoD())||'[]');xl.forEach(function(o,i){if(o&&o.t)out.push({t:o.t,done:!!o.d,tap:'floorTickX('+i+')',x:i});});}catch(e){}
     return out;}
-  var fEdit=false;
-  window.floorInline=function(){fEdit=!fEdit;render();try{if(window.hap)hap('light');}catch(e){}};
-  function itSave(f){var its=(items()||[]).map(function(x){return Object.assign({},x);});its=f(its)||its;save(IK,its);render();try{if(window.floorSchedule)floorSchedule();}catch(e){}}
-  window.floorRen=function(id,v){v=String(v||'').trim();if(!v)return;itSave(function(a){a.forEach(function(x){if(x.id===id){x.t=v;var m=v.match(/(\d{1,2})[:.](\d{2})/);if(x.k==='wake'&&m)x.by=(m[1].length<2?'0':'')+m[1]+':'+m[2];}});});};
-  window.floorDelI=function(id){itSave(function(a){return a.filter(function(x){return x.id!==id;});});};
-  window.floorAddI=function(bk){var i=document.getElementById('flNew_'+bk);var v=i?i.value.trim():'';if(!v)return;itSave(function(a){a.push({id:'u'+Date.now(),t:v,b:bk,time:'',remind:false});});setTimeout(function(){var n=document.getElementById('flNew_'+bk);if(n)n.focus();},50);};
-  window.floorBlocks=function(v){var n=Math.round(parseFloat(v));if(!(n>=1&&n<=16))return;localStorage.setItem('ladder_blocks_goal',String(n));render();};
-  /* the lag measure: the big thing these blocks and to dos are for */
-  window.lagGoal=function(){return localStorage.getItem('ladder_lag')||'';};
-  window.floorLag=function(){var c=prompt('Your big goal. The result you are working toward, like: Ladder on the market',lagGoal());if(c===null)return;localStorage.setItem('ladder_lag',c.trim().slice(0,80));render();try{if(window.focusPaint)focusPaint();}catch(e){}};
   window.floorTickGoal=function(id){try{toggleGoalAction(id);}catch(e){}setTimeout(function(){render();try{if(window.dayRefresh)dayRefresh();}catch(e){}},50);};
   window.floorTickX=function(i){try{dayX(i);}catch(e){}setTimeout(function(){render();try{if(window.dayRefresh)dayRefresh();}catch(e){}},50);};
   window.floorWake=function(id){var d=data();if(!d[TODAY])d[TODAY]={};if(typeof d[TODAY][id]==='string'){delete d[TODAY][id];}else{var n=new Date(),p=function(q){return (q<10?'0':'')+q;},t=p(n.getHours())+':'+p(n.getMinutes());var it=(items()||[]).filter(function(i){return i.id===id;})[0]||{};var by=mins(it.by||'07:30');d[TODAY][id]=(n.getHours()*60+n.getMinutes()<=by?'ok:':'late:')+t;}save(FK,d);render();try{if(window.hap)hap('success');}catch(e){}};
@@ -5643,8 +5633,7 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
     var seq=[];['am','day','pm','sun'].forEach(function(bk){if(bk==='day'){wk.forEach(function(w){seq.push({w:w});});}list.forEach(function(i){if(blk(i)===bk&&bk!=='day')seq.push({i:i});});if(bk==='day')list.forEach(function(i){if(blk(i)==='day')seq.push({i:i});});});
     var nxt=null;for(var q=0;q<seq.length;q++){var e=seq[q];if(e.w&&!e.w.done){nxt=e;break;}if(e.i&&!done(e.i)&&!(e.i.k==='wake'&&x[e.i.id])){nxt=e;break;}}
     if(nxt&&nxt.i)nowId=nxt.i.id;
-    function row(it){if(fEdit)return '<div class="fl-row" style="gap:10px"><input class="li" style="flex:1;margin:0;padding:10px" value="'+esc2(it.t)+'" onchange="floorRen(\''+esc2(it.id)+'\',this.value)"><button class="fl-x" aria-label="Remove" onclick="floorDelI(\''+esc2(it.id)+'\')">×</button></div>';
-      var on=done(it),isNow=it.id===nowId,v=x[it.id],late=it.k==='wake'&&typeof v==='string'&&v.indexOf('late')===0;
+    function row(it){var on=done(it),isNow=it.id===nowId,v=x[it.id],late=it.k==='wake'&&typeof v==='string'&&v.indexOf('late')===0;
       var side=esc2(it.time||'');if(it.k==='wake')side=typeof v==='string'?(late?'up at '+v.slice(5):'up at '+v.slice(3)):'tap when up';if(it.k==='plan')side=planned?wk.length+' written':'write them';
       var attr=it.k==='plan'?' onclick="floorToWork()"':(it.k==='wake'?' onclick="floorWake(\''+esc2(it.id)+'\')"':' data-id="'+esc2(it.id)+'"');
       return '<div class="fl-row'+(on?' on':'')+(late?' broke':'')+(isNow?' now':'')+'"'+attr+'><i></i><div class="fl-t">'+(isNow?'<span class="fl-tag">NOW</span>':'')+esc2(it.t)+'</div><div class="fl-s"'+(late?' style="color:#ff6b6b"':'')+'>'+side+'</div></div>';}
@@ -5654,8 +5643,6 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
       if(bk!=='day'&&!rows.length)return;
       h+='<div class="fl-sec">'+BLOCKS[bk].k+'. '+BLOCKS[bk].sub+(bk==='am'?' · '+amDone+'/'+am.length:'')+(bk==='day'?' · '+wkDone+'/'+wk.length+' to dos':'')+'</div>';
       if(bk==='day'){
-        var lg=lagGoal();
-        h+='<div onclick="floorLag()" style="cursor:pointer;margin:10px 0 4px;padding:14px 16px;border:1px solid '+(lg?'rgba(212,240,0,.35)':'#333')+'"><div style="font-family:\'IBM Plex Mono\',monospace;font-size:.6rem;letter-spacing:.18em;color:#888;text-transform:uppercase">The goal · lag</div><div style="font-family:\'Bebas Neue\',sans-serif;font-size:1.9rem;line-height:1.05;margin-top:4px;color:'+(lg?'var(--white)':'#666')+'">'+(lg?esc2(lg):'Tap to set your big goal')+'</div><div style="font-family:\'IBM Plex Mono\',monospace;font-size:.6rem;letter-spacing:.14em;color:#888;text-transform:uppercase;margin-top:8px">Lead: '+wgn+' focus blocks a day. Small to dos below.</div></div>';
         var tal='';for(var ti=0;ti<Math.max(wgn,wn);ti++)tal+='<i style="display:inline-block;width:10px;height:22px;margin-right:5px;background:'+(ti<wn?'var(--lime)':'rgba(255,255,255,.1)')+'"></i>';
         h+='<div class="gtimer'+(wRun?' running':'')+'" style="margin:10px 0 8px"><div class="gtimer-top"><span class="gtimer-label">Focus block '+(wn+1)+'</span><span class="gtimer-target">30 min</span></div>'
           +'<div class="gtimer-display" id="flWorkTxt">'+hms(BLOCK-wcur)+'</div>'
@@ -5663,14 +5650,11 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
           +'<div class="gtimer-controls"><button class="gt-play'+(wRun?' on':'')+'" onclick="'+(wRun?'focusOpen()':'floorWork();focusOpen()')+'">'+(wRun?'&#9673; full screen':'&#9654; '+(wcur?'go on':'start 30 min'))+'</button>'+(wRun?'<button class="gt-reset" onclick="floorWork()">pause</button>':'')+'</div>'
           +'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px"><div>'+tal+'</div><div class="fl-s">'+wn+' of '+wgn+' blocks</div></div></div>';
         wk.forEach(function(w){var isNow=nxt&&nxt.w===w;h+='<div class="fl-row'+(w.done?' on':'')+(isNow?' now':'')+'" onclick="'+w.tap+'"><i></i><div class="fl-t">'+(isNow?'<span class="fl-tag">NOW</span>':'')+esc2(w.t)+'</div><div class="fl-s">'+(w.done?'proof in':'needs proof')+'</div>'+(!w.done&&w.x!==undefined?'<button class="fl-x" aria-label="Remove" onclick="event.stopPropagation();floorDelX('+w.x+')">×</button>':'')+'</div>';});
-        h+='<div class="fl-add"><input id="flAddIn" placeholder="Small goal for today, like 10 outreach sent" onkeydown="if(event.key===\'Enter\')floorAddX()"><button onclick="floorAddX()">ADD</button></div>'
+        h+='<div class="fl-add"><input id="flAddIn" placeholder="Add a to do, like 10 outreach sent" onkeydown="if(event.key===\'Enter\')floorAddX()"><button onclick="floorAddX()">ADD</button></div>'
           +'<button class="fl-edit" style="color:var(--lime);margin:4px 0 8px" onclick="aiTodoOpen()">Help me write today\'s to dos</button>';
       }
       rows.forEach(function(it){h+=row(it);});
-      if(fEdit&&bk!=='day')h+='<div class="fl-add"><input id="flNew_'+bk+'" placeholder="Add to '+BLOCKS[bk].k.toLowerCase()+'" onkeydown="if(event.key===\'Enter\')floorAddI(\''+bk+'\')"><button onclick="floorAddI(\''+bk+'\')">ADD</button></div>';
     });
-    if(fEdit&&!list.some(function(i){return blk(i)==='pm';}))h+='<div class="fl-sec">Evening</div><div class="fl-add"><input id="flNew_pm" placeholder="Add to evening" onkeydown="if(event.key===\'Enter\')floorAddI(\'pm\')"><button onclick="floorAddI(\'pm\')">ADD</button></div>';
-    if(fEdit)h+='<div class="fl-sec">Focus blocks a day</div><div class="fl-add"><input id="flBlocks" type="number" min="1" max="16" value="'+wgn+'" onchange="floorBlocks(this.value)"><button onclick="floorBlocks(document.getElementById(\'flBlocks\').value)">SET</button></div>';
     h+=rulesHTML();
     var pts=(amOk?PTS.am:0)+(listOk?PTS.list:0),tot=(+localStorage.getItem('ladder_points')||0);
     /* remember how today stands, so tomorrow can score it */
@@ -5681,7 +5665,7 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
     return {cls:'fl-card'+(ok?' held':''),h:'<div class="fl-top"><div class="fl-k">THE ROUTINE</div><div class="fl-n">'+pts+'/2 today · '+tot+' total'+(st>0?' · '+st+' day streak':'')+'</div></div>'
       +deal()+pen+(ok?'<div class="fl-big">THE DAY HELD.</div>':'')
       +(nxt?'':'<div class="fl-q" style="color:var(--lime)">Everything is done. The rest of the day is yours.</div>')
-      +h+'<button class="fl-edit" style="'+(fEdit?'color:#000;background:var(--lime);padding:10px 14px':'')+'" onclick="floorInline()">'+(fEdit?'Done editing':'Edit my routine')+'</button>'+(fEdit?'<button class="fl-edit" onclick="floorInline();floorEdit()">Times and reminders</button>':'')};
+      +h+'<button class="fl-edit" onclick="floorEdit()">Edit my routine</button>'};
   }
   function render(){
     chipRender();
@@ -6795,8 +6779,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   function E(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function el(){if(!ov){ov=document.createElement('div');ov.className='pf-ov';ov.id='aiTodoOv';document.body.appendChild(ov);}return ov;}
   function iso(){var d=new Date(),p=function(n){return (n<10?'0':'')+n;};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
-  function hours(){var h=parseFloat(localStorage.getItem('ladder_blocks_goal')||'5');return isNaN(h)?2.5:h/2;}
-  function paint(){var o=el();var t=document.getElementById('aiWant');if(t)want=t.value;if(!want&&!t&&window.lagGoal&&lagGoal())want=lagGoal();
+  function hours(){var h=parseFloat(localStorage.getItem('ladder_blocks_goal')||'4');return isNaN(h)?2:h/2;}
+  function paint(){var o=el();var t=document.getElementById('aiWant');if(t)want=t.value;
     var h='<div class="pf-k">TODAY.</div><div class="cp-why" style="margin:0 0 12px">What do you want to move forward today? Say it rough, in your own words. You get at most three to dos that fit in '+hours()+' hours, the scariest first.</div>'
       +'<textarea id="aiWant" class="pf-ta" placeholder="Like: more clients for my websites, and my book video">'+E(want)+'</textarea>'
       +'<button class="cp-btn" onclick="aiTodoGo()">'+(busy?'THINKING...':'MAKE MY TO DOS')+'</button>'
