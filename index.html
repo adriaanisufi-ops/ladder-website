@@ -2422,7 +2422,7 @@ function rulesAuto(){
     var m=ruleMin(r.by||'10:00');if(m<0)return;
     var dl=new Date();dl.setHours(Math.floor(m/60),m%60,0,0);dl=dl.getTime();
     if(at&&at<=dl){S.rules[r.id]=true;changed=true;}
-    else if(Date.now()>dl){S.rules[r.id]=false;S.kmDebt=(S.kmDebt||0)+r.km;changed=true;try{var rl=JSON.parse(localStorage.getItem('ladder_rule_log')||'[]');rl.push({at:Date.now(),id:r.id});localStorage.setItem('ladder_rule_log',JSON.stringify(rl.slice(-500)));}catch(e){}
+    else if(Date.now()>dl){S.rules[r.id]=false;changed=true;try{var rl=JSON.parse(localStorage.getItem('ladder_rule_log')||'[]');rl.push({at:Date.now(),id:r.id});localStorage.setItem('ladder_rule_log',JSON.stringify(rl.slice(-500)));}catch(e){}
       var pf=document.getElementById('pFlash');if(pf){pf.style.opacity='1';setTimeout(function(){pf.style.opacity='0';},600);}}
   });
   if(changed){save();buildRules();try{updateStats();}catch(e){}}
@@ -3471,8 +3471,7 @@ function markToday(win){
     var mDone=Object.values(S.morning).filter(Boolean).length;
     var tDone=(S.tasks||[]).filter(function(t){return t.done;}).length;
     var tTotal=(S.tasks||[]).length;
-    if(tTotal>0&&tDone===0) debt+=10;
-    S.kmDebt=(S.kmDebt||0)+debt;
+    if(tTotal>0&&tDone===0) debt+=0;
     var f=document.getElementById('pFlash');
     f.style.opacity='1'; setTimeout(function(){f.style.opacity='0';},700);
   }
@@ -3615,6 +3614,8 @@ document.addEventListener('click',function(e){
 /* examples that change, so nobody reads the same line every day */
 var LADDER_EX=['3 pages of my plan written','1 job application sent','Chapter 4 studied','5 photos edited','1 video posted','Desk cleaned','2 calls made','Budget for this month written','Inbox at zero','1 page of my essay written','30 minutes of running done','1 offer sent to a client','Room cleaned','3 messages answered','Homework for Thursday done','10 pages read','1 song idea recorded','Website homepage text written'];
 function ladderEx(salt){var d=new Date();return LADDER_EX[(d.getDate()*5+d.getMonth()*3+(salt||0))%LADDER_EX.length];}
+function kmAdd(km,why){km=+km||0;if(!km)return;S.kmDebt=(+S.kmDebt||0)+km;try{var l=JSON.parse(localStorage.getItem('ladder_km_add')||'[]');l.push({at:Date.now(),km:km,why:why});localStorage.setItem('ladder_km_add',JSON.stringify(l.slice(-40)));}catch(e){}}
+setTimeout(function(){try{if(!localStorage.getItem('ladder_debt_reset_v140')&&S){localStorage.setItem('ladder_debt_reset_v140','1');var old=+S.kmDebt||0;if(old>0){localStorage.setItem('ladder_debt_cleared',JSON.stringify({at:Date.now(),km:old}));S.kmDebt=0;save();try{updateStats();}catch(e){}}}}catch(e){}},900);
 function fmtHMS(totalSec){
   totalSec=Math.max(0,Math.round(totalSec));
   var h=Math.floor(totalSec/3600);
@@ -4446,7 +4447,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v139</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v140</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -5614,7 +5615,7 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
       var y=new Date();y.setDate(y.getDate()-1);y.setHours(12,0,0,0);
       localStorage.setItem('ladder_floor_pen',y.toISOString().slice(0,10));
       localStorage.setItem('ladder_points',String((+localStorage.getItem('ladder_points')||0)+pts));
-      if(km){S.kmDebt=(S.kmDebt||0)+km;window.save&&window.save();try{updateStats();}catch(e){}}
+      if(km){kmAdd(km,lines.length+' day'+(lines.length>1?'s':'')+' routine not done');window.save&&window.save();try{updateStats();}catch(e){}}
       if(lines.length||pts){try{localStorage.setItem('ladder_floor_pen_msg',JSON.stringify({day:new Date().toDateString(),n:lines.length,km:km,pts:pts}));}catch(e){}}
     }catch(e){}
   }
@@ -6590,7 +6591,7 @@ var COACH_URL='';
     var s=state();if(!s.locked)return;
     if(!glassArm){glassArm=true;paint();setTimeout(function(){if(glassArm){glassArm=false;paint();}},4000);return;}
     glassArm=false;var c=cfg();c.glass=Date.now()+GLASS_MIN*60000;put(c);try{if(window.liveStart)setTimeout(liveStart,100);}catch(e){}
-    try{S.kmDebt=(+S.kmDebt||0)+GLASS_KM;save();updateStats();var st2=document.getElementById('stKm');if(st2)st2.textContent=S.kmDebt+'km';}catch(e){}
+    try{kmAdd(GLASS_KM,'Broke the glass');save();updateStats();var st2=document.getElementById('stKm');if(st2)st2.textContent=S.kmDebt+'km';}catch(e){}
     var lg=jget('ladder_glass_log',[]);lg.push({at:Date.now(),km:GLASS_KM});try{localStorage.setItem('ladder_glass_log',JSON.stringify(lg.slice(-200)));}catch(e){}
     glassMsg='Glass broken. '+GLASS_KM+' km added. Your apps open now, until '+hhmm(c.glass)+'.';
     try{if(window.hap)hap('warning');}catch(e){}
@@ -6616,7 +6617,7 @@ var COACH_URL='';
   /* taking away Screen Time in Settings is breaking the glass without paying: it costs the same, once a day */
   function stWatch(r){try{var was=localStorage.getItem('ladder_st_was')==='1';
     if(r&&r.ok&&r.approved){localStorage.setItem('ladder_st_was','1');return;}
-    if(r&&r.ok&&!r.approved&&was&&cfg().tasks){var k='ladder_st_pen_'+dk();if(!localStorage.getItem(k)){localStorage.setItem(k,'1');S.kmDebt=(+S.kmDebt||0)+GLASS_KM;save();try{updateStats();}catch(e){}stErr='You took Screen Time away from Ladder. That is breaking the glass without paying, so it cost '+GLASS_KM+' km. Allow it again below.';try{var lg=jget('ladder_glass_log',[]);lg.push({at:Date.now(),km:GLASS_KM,revoked:true});localStorage.setItem('ladder_glass_log',JSON.stringify(lg.slice(-200)));}catch(e){}}}}catch(e){}}
+    if(r&&r.ok&&!r.approved&&was&&cfg().tasks){var k='ladder_st_pen_'+dk();if(!localStorage.getItem(k)){localStorage.setItem(k,'1');kmAdd(GLASS_KM,'Took Screen Time away');save();try{updateStats();}catch(e){}stErr='You took Screen Time away from Ladder. That is breaking the glass without paying, so it cost '+GLASS_KM+' km. Allow it again below.';try{var lg=jget('ladder_glass_log',[]);lg.push({at:Date.now(),km:GLASS_KM,revoked:true});localStorage.setItem('ladder_glass_log',JSON.stringify(lg.slice(-200)));}catch(e){}}}}catch(e){}}
   var stErr='';
   function allowN(){return +(localStorage.getItem('ladder_allow_n')||0);}
   window.lockStPickAllow=function(){if(stBusy)return;stBusy=true;paint();try{liveCall('stPickAllow',{}).then(function(r){stBusy=false;if(r&&r.ok)localStorage.setItem('ladder_allow_n',String((r.apps||0)+(r.cats||0)+(r.sites||0)));paint();nsync();}).catch(function(){stBusy=false;paint();});}catch(e){stBusy=false;}};
@@ -6705,7 +6706,11 @@ var COACH_URL='';
       el.innerHTML='<div class="debt-dl" style="margin:10px 0">Connect Apple Health and your debt only goes down when you really walk or run. No more ticking it off yourself.</div><button class="debt-pay" style="width:100%" onclick="hkConnect()">'+(busy?'WAITING...':'CONNECT APPLE HEALTH')+'</button>'+(msg?'<div class="debt-dl" style="color:var(--red)">'+msg+'</div>':'');
       if(bt)bt.style.display='';return;
     }
-    el.innerHTML='<div class="debt-dl" style="margin:10px 0">Walked since this debt started: <b>'+km1(lastKm)+' km</b>. Ladder takes it off by itself. Open Ladder after your walk.</div>'+(msg?'<div class="debt-dl">'+msg+'</div>':'');
+    var log=[];try{log=JSON.parse(localStorage.getItem('ladder_km_add')||'[]').slice(-6).reverse();}catch(e){}
+    var cl=null;try{cl=JSON.parse(localStorage.getItem('ladder_debt_cleared')||'null');}catch(e){}
+    el.innerHTML='<div class="debt-dl" style="margin:10px 0">Walked since this debt started: <b>'+km1(lastKm)+' km</b>. Ladder takes it off by itself. Open Ladder after your walk.</div>'+(msg?'<div class="debt-dl">'+msg+'</div>':'')
+      +(log.length?'<div class="debt-dl" style="margin:14px 0 4px;letter-spacing:.14em;text-transform:uppercase;font-size:.6rem">Where your km come from</div>'+log.map(function(x){var d=new Date(x.at);return '<div class="debt-dl" style="margin:2px 0;display:flex;justify-content:space-between"><span>'+d.getDate()+'/'+(d.getMonth()+1)+' · '+String(x.why||'').replace(/</g,'&lt;')+'</span><b>+'+x.km+' km</b></div>';}).join(''):'')
+      +(cl&&cl.km?'<div class="debt-dl" style="margin:12px 0 0;opacity:.6">On '+new Date(cl.at).getDate()+'/'+(new Date(cl.at).getMonth()+1)+' your old debt of '+cl.km+' km was cleared once, it came from rules you could not see.</div>':'');
     if(bt)bt.style.display='none';
   }
   function sync(){
