@@ -3614,7 +3614,7 @@ document.addEventListener('click',function(e){
 /* examples that change, so nobody reads the same line every day */
 var LADDER_EX=['3 pages of my plan written','1 job application sent','Chapter 4 studied','5 photos edited','1 video posted','Desk cleaned','2 calls made','Budget for this month written','Inbox at zero','1 page of my essay written','30 minutes of running done','1 offer sent to a client','Room cleaned','3 messages answered','Homework for Thursday done','10 pages read','1 song idea recorded','Website homepage text written'];
 function ladderEx(salt){var d=new Date();return LADDER_EX[(d.getDate()*5+d.getMonth()*3+(salt||0))%LADDER_EX.length];}
-function kmAdd(km,why){km=+km||0;if(!km)return;S.kmDebt=(+S.kmDebt||0)+km;try{var l=JSON.parse(localStorage.getItem('ladder_km_add')||'[]');l.push({at:Date.now(),km:km,why:why});localStorage.setItem('ladder_km_add',JSON.stringify(l.slice(-40)));}catch(e){}}
+function kmAdd(km,why){km=+km||0;if(!km)return;S.kmDebt=(+S.kmDebt||0)+km;try{var l=JSON.parse(localStorage.getItem('ladder_km_add')||'[]');var t=Date.now();if(l.length&&l[l.length-1].at>=t)t=l[l.length-1].at+1;l.push({at:t,km:km,why:why});localStorage.setItem('ladder_km_add',JSON.stringify(l.slice(-40)));}catch(e){}}
 setTimeout(function(){try{if(!localStorage.getItem('ladder_debt_reset_v140')&&S){localStorage.setItem('ladder_debt_reset_v140','1');var old=+S.kmDebt||0;if(old>0){localStorage.setItem('ladder_debt_cleared',JSON.stringify({at:Date.now(),km:old}));S.kmDebt=0;save();try{updateStats();}catch(e){}}}}catch(e){}},900);
 function fmtHMS(totalSec){
   totalSec=Math.max(0,Math.round(totalSec));
@@ -4447,7 +4447,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v140</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v141</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -6698,6 +6698,16 @@ var COACH_URL='';
   function put(c){try{localStorage.setItem('ladder_hk',JSON.stringify(c));}catch(e){}}
   window.hkOn=function(){return !!cfg().on&&liveNative();};
   function km1(v){return Math.round(v*10)/10;}
+  /* a real mistake can come off, once a week, with the reason in your own words */
+  function fairAt(){return +(localStorage.getItem('ladder_km_fair')||0);}
+  function fairLeft(){return Date.now()-fairAt()>7*86400000;}
+  function fairDays(){return Math.max(1,Math.ceil((fairAt()+7*86400000-Date.now())/86400000));}
+  window.kmWrong=function(at){if(!fairLeft())return;var l=[];try{l=JSON.parse(localStorage.getItem('ladder_km_add')||'[]');}catch(e){}var x=l.filter(function(o){return o.at===at;})[0];if(!x||x.gone)return;
+    var why=prompt('What went wrong here? It stays in your list, so be straight with yourself. One correction a week.\n\n+'+x.km+' km · '+x.why,'');if(why===null)return;why=why.trim();
+    if(why.split(/\s+/).filter(Boolean).length<4){alert('Write at least a real sentence. Four words or more.');return;}
+    x.gone=why.slice(0,120);localStorage.setItem('ladder_km_add',JSON.stringify(l));localStorage.setItem('ladder_km_fair',String(Date.now()));
+    S.kmDebt=Math.max(0,km1((+S.kmDebt||0)-x.km));save();try{updateStats();}catch(e){}var st=document.getElementById('stKm');if(st)st.textContent=(S.kmDebt||0)+'km';
+    render();try{if(window.lockRefresh)lockRefresh();}catch(e){}};
   function render(){
     var el=document.getElementById('debtHealth'),bt=document.getElementById('debtBtns');if(!el)return;
     if(!liveNative()){el.innerHTML='';if(bt)bt.style.display='';return;}
@@ -6709,7 +6719,7 @@ var COACH_URL='';
     var log=[];try{log=JSON.parse(localStorage.getItem('ladder_km_add')||'[]').slice(-6).reverse();}catch(e){}
     var cl=null;try{cl=JSON.parse(localStorage.getItem('ladder_debt_cleared')||'null');}catch(e){}
     el.innerHTML='<div class="debt-dl" style="margin:10px 0">Walked since this debt started: <b>'+km1(lastKm)+' km</b>. Ladder takes it off by itself. Open Ladder after your walk.</div>'+(msg?'<div class="debt-dl">'+msg+'</div>':'')
-      +(log.length?'<div class="debt-dl" style="margin:14px 0 4px;letter-spacing:.14em;text-transform:uppercase;font-size:.6rem">Where your km come from</div>'+log.map(function(x){var d=new Date(x.at);return '<div class="debt-dl" style="margin:2px 0;display:flex;justify-content:space-between"><span>'+d.getDate()+'/'+(d.getMonth()+1)+' · '+String(x.why||'').replace(/</g,'&lt;')+'</span><b>+'+x.km+' km</b></div>';}).join(''):'')
+      +(log.length?'<div class="debt-dl" style="margin:14px 0 4px;letter-spacing:.14em;text-transform:uppercase;font-size:.6rem">Where your km come from</div>'+log.map(function(x){var d=new Date(x.at);return '<div class="debt-dl" style="margin:4px 0;display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="flex:1'+(x.gone?';text-decoration:line-through;opacity:.5':'')+'">'+d.getDate()+'/'+(d.getMonth()+1)+' · '+String(x.why||'').replace(/</g,'&lt;')+(x.gone?' (taken off: '+String(x.gone).replace(/</g,'&lt;')+')':'')+'</span><b>+'+x.km+' km</b>'+(!x.gone&&fairLeft()?'<button onclick="kmWrong('+x.at+')" style="background:none;border:1px solid #444;color:#aaa;border-radius:8px;font-size:.6rem;padding:5px 7px;font-family:\'IBM Plex Mono\',monospace">WRONG KM</button>':'')+'</div>';}).join('')+(fairLeft()?'':'<div class="debt-dl" style="opacity:.6;margin-top:6px">You corrected km this week. Next correction in '+fairDays()+' days.</div>'):'')
       +(cl&&cl.km?'<div class="debt-dl" style="margin:12px 0 0;opacity:.6">On '+new Date(cl.at).getDate()+'/'+(new Date(cl.at).getMonth()+1)+' your old debt of '+cl.km+' km was cleared once, it came from rules you could not see.</div>':'');
     if(bt)bt.style.display='none';
   }
