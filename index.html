@@ -4447,7 +4447,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v141</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v142</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -6469,7 +6469,7 @@ var COACH_URL='';
   }
   function win(){try{return window.ruleWindow?ruleWindow():null;}catch(e){return null;}}
   function debtKm(){try{return (window.hkOn&&hkOn())?(+S.kmDebt||0):0;}catch(e){return 0;}}
-  function state(){var c=cfg(),o=items(),w=win(),db=debtKm(),tl=o.total===0||o.open.length>0||db>0,out=!!(w&&!inRuleWindow(w)),gl=Date.now()<c.glass,rk=c.tasks&&c.relock===dk();return {c:c,o:o,w:w,debt:db,glass:gl,rk:rk,realLocked:c.tasks&&tl,taskLocked:c.tasks&&(tl||rk)&&!gl,outside:out&&!gl,locked:c.tasks&&(tl||out||rk)&&!gl,aiLocked:c.ai&&Date.now()>c.pass};}
+  function state(){var c=cfg(),o=items(),w=win(),db=debtKm(),tl=o.total===0||o.open.length>0,out=!!(w&&!inRuleWindow(w)),gl=Date.now()<c.glass,rk=c.tasks&&c.relock===dk();return {c:c,o:o,w:w,debt:db,glass:gl,rk:rk,realLocked:c.tasks&&tl,taskLocked:c.tasks&&(tl||rk)&&!gl,outside:out&&!gl,locked:c.tasks&&(tl||out||rk)&&!gl,aiLocked:c.ai&&Date.now()>c.pass};}
   window.lockRefresh=function(){nsync();paint();try{if(window.refreshTiles)refreshTiles();}catch(e){}};
   var wsT=0;window.widgetSync=function(){clearTimeout(wsT);wsT=setTimeout(function(){try{nsync();}catch(e){}},800);};
   function hhmm(ms){var d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes());}
@@ -6477,7 +6477,7 @@ var COACH_URL='';
     var l=[];
     if(!s.c.tasks&&!s.c.ai)return 'Both locks are off.';
     if(s.c.tasks&&s.glass)l.push('Phone: glass broken. Your apps are open until '+hhmm(s.c.glass)+'. It cost you '+GLASS_KM+' km.');else
-    if(s.c.tasks&&s.debt>0&&!(s.o.total===0||s.o.open.length>0))l.push('Phone: locked. Deliverables done, but '+s.debt+' km debt is still open. Walk it off.');
+    if(s.c.tasks&&s.debt>0&&!(s.o.total===0||s.o.open.length>0))l.push('Phone: open. You still owe '+s.debt+' km. Walk it off, it stays on your list.');
     else if(s.c.tasks)l.push(s.taskLocked?(s.o.total===0?'Phone: locked. No deliverables written for today.':'Phone: locked. '+s.o.open.length+' of '+s.o.total+' still open.'):(s.outside?'Phone: locked. Deliverables done. Your social window is '+s.w.fromTxt+' to '+s.w.toTxt+'.':'Phone: open. All deliverables for today are done.'));
     if(s.c.ai)l.push(s.aiLocked?'AI: closed until you think first.':'AI: open until '+hhmm(s.c.pass)+'.');
     return l.join('<br>');
@@ -6485,7 +6485,7 @@ var COACH_URL='';
   window.lockTile=function(){var s=state();
     if(!s.c.tasks&&!s.c.ai)return {sub:'Your apps stay closed until the work is done',ok:false,hot:false};
     if(s.c.tasks&&s.glass)return {sub:'Glass broken. Open until '+hhmm(s.c.glass),ok:false,hot:true};
-    if(s.c.tasks&&s.debt>0&&!(s.o.total===0||s.o.open.length>0))return {sub:'Locked. '+s.debt+' km debt to walk off',ok:false,hot:true};
+    if(s.c.tasks&&s.debt>0&&!(s.o.total===0||s.o.open.length>0))return {sub:'Open. '+s.debt+' km still to walk',ok:true,hot:true};
     if(s.c.tasks)return s.taskLocked?{sub:(s.o.total===0?'Locked. Write the deliverables for today':'Locked. '+s.o.open.length+' still open'),ok:false,hot:true}:(s.outside?{sub:'Done. Apps open at '+s.w.fromTxt,ok:true,hot:false}:{sub:'Open. All done today',ok:true,hot:false});
     return {sub:s.aiLocked?'AI closed until you think first':'AI open until '+hhmm(s.c.pass),ok:!s.aiLocked,hot:false};
   };
