@@ -4470,7 +4470,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v144</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v145</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -6481,7 +6481,7 @@ var COACH_URL='';
   function jget(k,f){try{var v=JSON.parse(localStorage.getItem(k)||'');return v==null?f:v;}catch(e){return f;}}
   function E(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
   function wc(t){t=(t||'').trim();return t?t.split(/\s+/).length:0;}
-  function cfg(){var c=jget('ladder_lock',{});return {relock:c.relock||'',tasks:!!c.tasks,ai:!!c.ai,pass:+c.pass||0,glass:+c.glass||0,bday:c.bday||'',bused:+c.bused||0,buntil:+c.buntil||0};}
+  function cfg(){var c=jget('ladder_lock',{});nightRoll(c);return {night:!!c.night,nfrom:(c.nfrom==null?1350:+c.nfrom),nnext:c.nnext||null,relock:c.relock||'',tasks:!!c.tasks,ai:!!c.ai,pass:+c.pass||0,glass:+c.glass||0,bday:c.bday||'',bused:+c.bused||0,buntil:+c.buntil||0};}
   var BREAKS=2,BREAK_MIN=5;
   function breaksLeft(){var c=cfg();return c.bday===dk()?Math.max(0,BREAKS-c.bused):BREAKS;}
   function breakN(){return +(localStorage.getItem('ladder_break_n')||0);}
@@ -6509,8 +6509,31 @@ var COACH_URL='';
     return {open:open,total:total};
   }
   function win(){try{return window.ruleWindow?ruleWindow():null;}catch(e){return null;}}
+  /* v145: night lock. From your start time until your morning routine is done, the apps stay shut.
+     Stricter (on, earlier) works at once. Looser (off, later) only from tomorrow. */
+  function amDone(){try{var w=window.widgetData?widgetData():null;return !!(w&&w.amT>0&&w.am>=w.amT);}catch(e){return false;}}
+  function nowMin(){var d=new Date();return d.getHours()*60+d.getMinutes();}
+  function nightNow(c){if(!c.night)return false;var m=nowMin(),f=(c.nfrom==null?1350:+c.nfrom);if(f>=720)return m>=f||(m<720&&!amDone());return m>=f&&m<720&&!amDone();}
+  function tmrw(){var d=new Date();d.setDate(d.getDate()+1);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+  function nightRoll(c){try{if(c.nnext&&c.nnext.at<=dk()){c.night=!!c.nnext.on;c.nfrom=+c.nnext.from;delete c.nnext;var raw=jget('ladder_lock',{});raw.night=c.night;raw.nfrom=c.nfrom;delete raw.nnext;localStorage.setItem('ladder_lock',JSON.stringify(raw));}}catch(e){}}
+  function hm2(m){return pad(Math.floor(m/60))+':'+pad(m%60);}
+  var nightMsg='';
+  window.lockNightSet=function(on,fromStr){var c=cfg();var f=c.nfrom;if(fromStr){var m=String(fromStr).match(/^(\d{1,2}):(\d{2})$/);if(!m)return;f=(+m[1])*60+(+m[2]);if(f<18*60&&f>=6*60){nightMsg='Pick a time between 18:00 and 06:00.';paint();return;}}
+    var curOn=!!c.night,curF=c.nfrom;
+    var rel=function(x){return x<12*60?x+1440:x;};
+    var stricter=(on&&!curOn)||(on&&curOn&&rel(f)<=rel(curF));
+    if(stricter){put(Object.assign(c,{night:true,nfrom:f,nnext:null}));nightMsg=curOn?'Night lock now starts at '+hm2(f)+'.':'Night lock is on. Tonight from '+hm2(f)+'.';}
+    else{put(Object.assign(c,{nnext:{on:!!on,from:f,at:tmrw()}}));nightMsg=(on?'Later start ('+hm2(f)+')':'Night lock off')+' begins tomorrow. Tonight stays as it is.';}
+    try{if(window.hap)hap('medium');}catch(e){}nsync();paint();try{if(window.floorRender)floorRender();}catch(e){}};
+  function nightHTML(s){var c=s.c;if(!c.tasks)return '';var n=c.nnext;
+    var h='<div class="cp-lab" style="margin-top:18px">Night lock</div><div class="cp-why" style="margin:0 0 10px">Apps shut from your start time until your morning routine is done, at the latest 12:00. Sleep, then earn your phone back.</div>';
+    h+='<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><input id="nightFrom" type="time" class="li" style="margin:0;max-width:130px" value="'+hm2(c.nfrom)+'"><button class="cp-btn" style="margin:0;flex:1" onclick="lockNightSet(true,document.getElementById(\'nightFrom\').value)">'+(c.night?'CHANGE TIME':'TURN ON')+'</button></div>';
+    if(c.night)h+='<div class="cp-why" style="margin:0 0 8px;color:var(--lime)">On. '+(s.night?'Locked now. Opens when your morning is done, at the latest at 12:00.':'Starts at '+hm2(c.nfrom)+'.')+'</div>'+(n?'':'<button class="fl-edit" onclick="lockNightSet(false)">Turn night lock off (from tomorrow)</button>');
+    if(n)h+='<div class="cp-why" style="margin:6px 0 0">From tomorrow: '+(n.on?'starts at '+hm2(n.from):'off')+'.</div>';
+    if(nightMsg)h+='<div class="cp-why" style="margin:6px 0 0;color:var(--lime)">'+nightMsg+'</div>';
+    return h;}
   function debtKm(){try{return (window.hkOn&&hkOn())?(+S.kmDebt||0):0;}catch(e){return 0;}}
-  function state(){var c=cfg(),o=items(),w=win(),db=debtKm(),tl=o.total===0||o.open.length>0,out=!!(w&&!inRuleWindow(w)),gl=Date.now()<c.glass,rk=c.tasks&&c.relock===dk();return {c:c,o:o,w:w,debt:db,glass:gl,rk:rk,realLocked:c.tasks&&tl,taskLocked:c.tasks&&(tl||rk)&&!gl,outside:out&&!gl,locked:c.tasks&&(tl||out||rk)&&!gl,aiLocked:c.ai&&Date.now()>c.pass};}
+  function state(){var c=cfg(),o=items(),w=win(),db=debtKm(),tl=o.total===0||o.open.length>0,out=!!(w&&!inRuleWindow(w)),gl=Date.now()<c.glass,rk=c.tasks&&c.relock===dk(),nt=c.tasks&&nightNow(c)&&!gl;return {c:c,o:o,w:w,debt:db,glass:gl,rk:rk,night:nt,realLocked:c.tasks&&tl,taskLocked:c.tasks&&(tl||rk||nt)&&!gl,outside:out&&!gl,locked:c.tasks&&(tl||out||rk||nt)&&!gl,aiLocked:c.ai&&Date.now()>c.pass};}
   window.lockRefresh=function(){nsync();paint();try{if(window.refreshTiles)refreshTiles();}catch(e){}};
   var wsT=0;window.widgetSync=function(){clearTimeout(wsT);wsT=setTimeout(function(){try{nsync();}catch(e){}},800);};
   function hhmm(ms){var d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes());}
@@ -6532,7 +6555,7 @@ var COACH_URL='';
   };
   function nsync(){
     var s=state();
-    var o={mode:s.c.tasks,doneDay:(s.c.tasks&&!s.realLocked&&!s.rk)?dk():'',relock:!!s.rk,ai:s.c.ai,passUntil:s.c.pass,winFrom:s.w?s.w.from:-1,winTo:s.w?s.w.to:-1,glassUntil:s.c.glass,focus:!!(window.workRunning&&workRunning()&&s.c.tasks),widget:(function(){try{return JSON.stringify(window.widgetData?widgetData():{});}catch(e){return '{}';}})(),workUntil:(function(){try{var wi=window.workInfo&&workInfo();return wi?wi.deadline:0;}catch(e){return 0;}})(),workTitle:(function(){try{var wi=window.workInfo&&workInfo();return wi?wi.title:'';}catch(e){return '';}})(),breakUntil:s.c.buntil,openCount:s.o.open.length,openFirst:String(s.o.open[0]||'').slice(0,80),vaultHas:!!(window.vaultCount&&vaultCount()>0)};
+    var o={mode:s.c.tasks,doneDay:(s.c.tasks&&!s.realLocked&&!s.rk)?dk():'',relock:!!s.rk,nightOn:!!(s.c.tasks&&s.c.night),nightFrom:s.c.nfrom,amDoneDay:amDone()?dk():'',ai:s.c.ai,passUntil:s.c.pass,winFrom:s.w?s.w.from:-1,winTo:s.w?s.w.to:-1,glassUntil:s.c.glass,focus:!!(window.workRunning&&workRunning()&&s.c.tasks),widget:(function(){try{return JSON.stringify(window.widgetData?widgetData():{});}catch(e){return '{}';}})(),workUntil:(function(){try{var wi=window.workInfo&&workInfo();return wi?wi.deadline:0;}catch(e){return 0;}})(),workTitle:(function(){try{var wi=window.workInfo&&workInfo();return wi?wi.title:'';}catch(e){return '';}})(),breakUntil:s.c.buntil,openCount:s.o.open.length,openFirst:String(s.o.open[0]||'').slice(0,80),vaultHas:!!(window.vaultCount&&vaultCount()>0)};
     try{liveCall('lock',o).then(function(r){var n=!!(r&&r.ok);if(n!==native){native=n;paint();}}).catch(function(){if(native!==false){native=false;paint();}});}catch(e){native=false;}
   }
   function gateCheck(){
@@ -6607,6 +6630,7 @@ var COACH_URL='';
       +'<div class="lk-row"><div><div class="tl-t">Think first</div><div class="cp-why" style="margin:4px 0 0">Your AI apps stay closed until you have written your own answer. Then they open for 15 minutes.</div></div><button class="lk-sw'+(s.c.ai?' on':'')+'" id="lkSwAi" aria-label="Think first" aria-pressed="'+s.c.ai+'" onclick="lockToggle(\'ai\')"><i></i></button></div>'
       +'<div class="cp-lab">Right now</div><div class="cp-why" style="margin:0 0 6px;color:rgba(244,240,232,.85)">'+status(s)+'</div>'
       +(s.rk?'<div class="cp-why" style="margin:6px 0 10px;color:var(--lime)">Locked again by you. Your apps open when your next focus block of 30 minutes is finished.</div>':(s.c.tasks&&!s.realLocked?'<button class="cp-btn" style="margin:6px 0 10px" onclick="lockRelock()">LOCK AGAIN UNTIL MY NEXT BLOCK</button>':''))
+      +nightHTML(s)
       +glassHTML(s)
       +stHTML()
       +'<button class="cp-btn ghost" onclick="lockPreview(\'tasks\')">See the lock screen</button><button class="cp-btn ghost" onclick="lockPreview(\'ai\')">See the think first screen</button>'
