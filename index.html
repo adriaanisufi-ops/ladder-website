@@ -1207,6 +1207,7 @@ body.wp-on #wpMoreBtn{display:none!important}
     <div class="pg" id="pg-data" data-title="Your data">
     <div class="lbl" style="margin-bottom:12px">Your data</div>
   <div style="font-family:'IBM Plex Mono',monospace;font-size:0.62rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">Everything lives on this phone. Back it up so you never lose your streak.</div>
+  <div id="autoBkLine" style="font-family:'IBM Plex Mono',monospace;font-size:0.6rem;color:var(--muted);margin-bottom:6px;"></div>
   <div id="backupAge" style="font-family:'IBM Plex Mono',monospace;font-size:0.6rem;color:var(--lime);margin-bottom:12px;"></div>
   <a href="https://ladder-website-xi.vercel.app/privacy.html" target="_blank" rel="noopener" style="display:inline-block;font-family:'IBM Plex Sans',sans-serif;font-size:.85rem;color:#999;margin-bottom:12px;text-decoration:underline">Privacy</a>
   <div class="brow">
@@ -1555,6 +1556,9 @@ body.wp-on #wpMoreBtn{display:none!important}
   </div>
 </div>
 
+<script>
+window.__ladderFresh=!localStorage.getItem('ladder_v5')&&!localStorage.getItem('ladder_goals')&&!localStorage.getItem('ladder_lock');
+</script>
 <script>
 // ── v84: archive old goals, start clean ──
 (function(){try{
@@ -4440,6 +4444,25 @@ function exportData(){
     navigator.clipboard.writeText(txt).then(function(){alert('Backup copied. Paste it somewhere safe.');}).catch(function(){});
   }
 }
+/* v143: automatic backup. iOS can empty the web storage of the app; the native file stays.
+   Saved every 2 minutes and when the app goes to the background. Restored by itself on an empty start. */
+var autoBk={ready:false,last:0};
+function autoBackupNow(){try{if(!autoBk.ready)return;if(!localStorage.getItem('ladder_v5'))return;var o={app:'ladder',v:1,at:new Date().toISOString(),data:{}};ladderKeys().forEach(function(k){if(k!=='ladder_backup_status')o.data[k]=localStorage.getItem(k);});
+  liveCall('backupSave',{json:JSON.stringify(o)}).then(function(r){if(r&&r.ok){autoBk.last=Date.now();try{localStorage.setItem('ladder_backup_status',String(autoBk.last));}catch(e){}showBackupAge&&showBackupAge();}}).catch(function(){});}catch(e){}}
+(function(){
+  function native(){return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());}
+  setTimeout(function(){
+    if(!native())return;
+    if(window.__ladderFresh){
+      liveCall('backupLoad',{}).then(function(r){var o=null;try{o=r&&r.ok?JSON.parse(r.json):null;}catch(e){}
+        if(o&&o.app==='ladder'&&o.data&&o.data.ladder_v5){Object.keys(o.data).forEach(function(k){if(k.indexOf('ladder')===0){try{localStorage.setItem(k,o.data[k]);}catch(e){}}});
+          try{localStorage.setItem('ladder_restored_at',String(Date.now()));}catch(e){}location.reload();return;}
+        autoBk.ready=true;}).catch(function(){autoBk.ready=true;});
+    }else{autoBk.ready=true;setTimeout(autoBackupNow,4000);}
+  },600);
+  setInterval(autoBackupNow,120000);
+  document.addEventListener('visibilitychange',function(){if(document.hidden)autoBackupNow();});
+})();
 /* v117: start fresh. Everything is kept in a backup on this phone and can come back with one tap. */
 var freshArm='';
 var FRESH_KEEP=['ladder_uid','ladder_tour_v2','ladder_first_done','ladder_goals_archived_v84','ladder_seed_goals_v2','ladder_freedom_v86'];
@@ -4447,7 +4470,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v142</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v143</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -4498,7 +4521,9 @@ async function scheduleExpiry(){
     await ln.schedule({notifications:[{id:2,title:'LADDER',body:'Install expires tomorrow. Back up, then run it again from Xcode.',schedule:{at:new Date(Date.now()+6*24*3600*1000),allowWhileIdle:true}}]});
   }catch(e){}
 }
-function showBackupAge(){
+function showBackupAgeAuto(){var e=document.getElementById('autoBkLine');if(!e)return;var t=+(localStorage.getItem('ladder_backup_status')||0);var ra=+(localStorage.getItem('ladder_restored_at')||0);
+  e.textContent=(t?'Automatic backup on this phone: saved '+new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'.':'Automatic backup: starts in a moment.')+(ra&&Date.now()-ra<7*86400000?' Your data was brought back from it on '+new Date(ra).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'.':'');}
+function showBackupAge(){try{showBackupAgeAuto();}catch(e){}
   var el=document.getElementById('backupAge');if(!el)return;
   var t=parseInt(localStorage.getItem('ladder_lastbackup')||'0',10);
   if(!t){el.textContent='No backup yet.';return;}
@@ -6462,8 +6487,13 @@ var COACH_URL='';
   function put(c){try{localStorage.setItem('ladder_lock',JSON.stringify(c));}catch(e){}}
   function isApp(){try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());}catch(e){return false;}}
   function items(){
-    var V=jget('ladder_dlv_'+dk(),{}),open=[],total=0;
-    try{loadGoals().forEach(function(g){(g.actions||[]).forEach(function(a){if(!a||!a.text)return;total++;var ok=false;try{ok=isActionDone(a);}catch(e){}if(!ok){var v=V[a.id];open.push((v&&v.w)?v.w:a.text);}});});}catch(e){}
+    /* v143: your goal deliverables decide the lock. Done = open, also when to dos or km are left.
+       No deliverables on your goals? Then your to dos decide. */
+    var V=jget('ladder_dlv_'+dk(),{}),open=[],total=0,nb=0;try{nb=window.workBlocks?workBlocks().n:0;}catch(e){}
+    try{loadGoals().forEach(function(g){(g.actions||[]).forEach(function(a){if(!a||!a.text)return;total++;var ok=false;try{ok=isActionDone(a);}catch(e){}
+      var m=String(a.text).match(/(\d+)\s*(x\s*)?(focus|block|blok|period|session|pomodoro)/i);if(!ok&&m&&nb>=+m[1])ok=true;
+      if(!ok){var v=V[a.id];open.push((v&&v.w)?v.w:a.text);}});});}catch(e){}
+    if(total>0)return {open:open,total:total};
     jget('ladder_extra_'+dk(),[]).forEach(function(x,i){if(!x||!x.t)return;total++;if(!x.d){var v=V['x'+i];open.push((v&&v.w)?v.w:x.t);}});
     return {open:open,total:total};
   }
