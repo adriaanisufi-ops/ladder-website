@@ -4470,7 +4470,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v143</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v144</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -5526,7 +5526,16 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
   var BLOCKS={am:{k:'Morning',sub:'Easy start'},day:{k:'Day',sub:'Focus blocks of 30 min. Your to dos get done in them'},pm:{k:'Evening',sub:'Close it'},sun:{k:'Sunday',sub:'Once a week'}};
   /* work is tallied in focus blocks of 30 minutes */
   var BLOCK=30*60000;
-  function blocksGoal(){var h=parseFloat(localStorage.getItem('ladder_blocks_goal')||'4');return isNaN(h)||h<1?4:Math.round(h);}
+  /* v144: blocks a day. More is always allowed, at once. Fewer only from tomorrow, so you can never lower the bar on a bad day. */
+  function baseBlocks(){try{var nx=JSON.parse(localStorage.getItem('ladder_blocks_next')||'null');if(nx&&nx.from<=isoD()){localStorage.setItem('ladder_blocks_goal',String(nx.n));localStorage.removeItem('ladder_blocks_next');}}catch(e){}
+    var h=parseFloat(localStorage.getItem('ladder_blocks_goal')||'4');return isNaN(h)||h<1?4:Math.round(h);}
+  function blocksGoal(){return baseBlocks()+(+(localStorage.getItem('ladder_blocks_plus_'+isoD())||0));}
+  function tomorrowIso(){var d=new Date();d.setDate(d.getDate()+1);var p=function(n){return (n<10?'0':'')+n;};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+  function setBlocks(n){n=Math.round(n);if(!(n>=1&&n<=16))return 'Pick 1 to 16 blocks.';var cur=baseBlocks();
+    if(n>=cur){localStorage.setItem('ladder_blocks_goal',String(n));localStorage.removeItem('ladder_blocks_next');return '';}
+    localStorage.setItem('ladder_blocks_next',JSON.stringify({n:n,from:tomorrowIso()}));return 'Fewer blocks start tomorrow. Today stays '+cur+'.';}
+  window.blocksMore=function(){var k='ladder_blocks_plus_'+isoD();localStorage.setItem(k,String((+(localStorage.getItem(k)||0))+1));try{if(window.hap)hap('success');}catch(e){}render();};
+  window.blocksSet=function(){var cur=baseBlocks();var v=prompt('How many focus blocks of 30 minutes a day?\n\nMore starts right now. Fewer only starts tomorrow.',String(cur));if(v===null)return;var m=setBlocks(parseFloat(v));if(m)alert(m);render();};
   function hoursGoal(){return blocksGoal()*BLOCK/3600000;}
   function wkey(){return 'ladder_work_'+isoD();}
   function wstate(){var w=load(wkey(),{ms:0,run:0,n:0});if(w.n==null){w.n=Math.floor((w.ms||0)/BLOCK);w.ms=(w.ms||0)%BLOCK;}return w;}
@@ -5680,7 +5689,7 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
   window.floorRen=function(id,v){v=String(v||'').trim();if(!v)return;itSave(function(a){a.forEach(function(x){if(x.id===id){x.t=v;var m=v.match(/(\d{1,2})[:.](\d{2})/);if(x.k==='wake'&&m)x.by=(m[1].length<2?'0':'')+m[1]+':'+m[2];}});});};
   window.floorDelI=function(id){itSave(function(a){return a.filter(function(x){return x.id!==id;});});};
   window.floorAddI=function(bk){var i=document.getElementById('flNew_'+bk);var v=i?i.value.trim():'';if(!v)return;itSave(function(a){a.push({id:'u'+Date.now(),t:v,b:bk,time:'',remind:false});});setTimeout(function(){var n=document.getElementById('flNew_'+bk);if(n)n.focus();},50);};
-  window.floorBlocks=function(v){var n=Math.round(parseFloat(v));if(!(n>=1&&n<=16))return;localStorage.setItem('ladder_blocks_goal',String(n));render();};
+  window.floorBlocks=function(v){var m=setBlocks(parseFloat(v));if(m)alert(m);render();};
   var editX=-1;
   function xl(){try{return JSON.parse(localStorage.getItem('ladder_extra_'+isoD())||'[]');}catch(e){return [];}}
   function xs(l){localStorage.setItem('ladder_extra_'+isoD(),JSON.stringify(l));render();try{if(window.dayRefresh)dayRefresh();}catch(e){}try{if(window.lockRefresh)lockRefresh();}catch(e){}}
@@ -5753,7 +5762,9 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
           +'<div class="gtimer-display" id="flWorkTxt">'+hms(BLOCK-wcur)+'</div>'
           +'<div class="gtimer-bar"><div class="gtimer-fill" id="flWorkFill" style="width:'+Math.min(100,wcur/BLOCK*100)+'%"></div></div>'
           +'<div class="gtimer-controls"><button class="gt-play'+(wRun?' on':'')+'" onclick="'+(wRun?'focusOpen()':'floorWork();focusOpen()')+'">'+(wRun?'&#9673; full screen':'&#9654; '+(wcur?'go on':'start 30 min'))+'</button>'+(wRun?'<button class="gt-reset" onclick="floorWork()">pause</button>':'')+'</div>'
-          +'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px"><div>'+tal+'</div><div class="fl-s">'+wn+' of '+wgn+' blocks</div></div></div>';
+          +'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px"><div>'+tal+'</div><button class="fl-s" style="background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer" onclick="blocksSet()">'+wn+' of '+wgn+' blocks</button></div>'
+          +(wn>=wgn&&!wRun?'<button class="gt-play" style="margin-top:12px" onclick="blocksMore()">+1 BLOCK TODAY</button>':'')
+          +(function(){try{var nx=JSON.parse(localStorage.getItem('ladder_blocks_next')||'null');return nx?'<div class="fl-s" style="margin-top:8px">From tomorrow: '+nx.n+' blocks a day.</div>':'';}catch(e){return '';}})()+'</div>';
         h+=carryHTML();
         wk.forEach(function(w){var isNow=nxt&&nxt.w===w,ed=w.x!==undefined&&editX===w.x;
           if(ed){h+='<div class="td-card now"><input id="tdEdit" value="'+esc2(w.t)+'" onkeydown="if(event.key===\'Enter\')floorSaveX('+w.x+',this.value)" onblur="floorSaveX('+w.x+',this.value)"><button class="fl-x" aria-label="Remove" onmousedown="event.preventDefault()" onclick="floorDelX('+w.x+')">×</button></div>';return;}
@@ -5850,7 +5861,7 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
   function collect(){
     var prev={};(draft||[]).forEach(function(x){prev[x.id]=x;});
     draft=[].slice.call(ed.querySelectorAll('.fb-row')).map(function(r){var b=r.querySelector('.fb-b'),id=r.getAttribute('data-id'),o=prev[id]||{};return {id:id,t:r.querySelector('.fb-t').value.trim(),b:b?b.value:'am',k:o.k,by:o.by,time:r.querySelector('.fb-time').value||'',remind:r.querySelector('.fb-rem').checked};});
-    var hw=document.getElementById('fbHours');if(hw&&parseFloat(hw.value)>0)localStorage.setItem('ladder_blocks_goal',String(Math.round(parseFloat(hw.value))));
+    var hw=document.getElementById('fbHours');if(hw&&parseFloat(hw.value)>0&&Math.round(parseFloat(hw.value))!==baseBlocks()){var bm=setBlocks(parseFloat(hw.value));if(bm)alert(bm);}
   }
   function has(t){return draft.some(function(x){return x.t.toLowerCase()===t.toLowerCase();});}
   function bRender(){
