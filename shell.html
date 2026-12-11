@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>LADDER</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><title>LADDER</title>
 <style>html,body{margin:0;background:#080808}</style></head><body>
 <script>
 /* LADDER shell. Picks the newest working version of the app: the one bundled with the iPhone app,
@@ -8,11 +8,12 @@
   var BUNDLED=__BUNDLED__;
   function ver(h){var m=String(h||'').match(/LADDER v(\d+)/);return m?+m[1]:0;}
   function go(h){setTimeout(function(){document.open();document.write(h);document.close();},0);}
-  function bundled(){var x=new XMLHttpRequest();x.open('GET','app.html',true);x.onload=function(){go(x.responseText);};x.onerror=function(){document.body.innerHTML='<p style="color:#ccc;font-family:sans-serif;padding:40px">Could not start LADDER. Close and open it again.</p>';};x.send();}
+  function bundled(){try{location.replace('app.html');return;}catch(e){}var x=new XMLHttpRequest();x.open('GET','app.html',true);x.onload=function(){go(x.responseText);};x.onerror=function(){document.body.innerHTML='<p style="color:#ccc;font-family:sans-serif;padding:40px">Could not start LADDER. Close and open it again.</p>';};x.send();}
   try{
-    var h=localStorage.getItem('ladder_ota_html'),v=ver(h),bad=localStorage.getItem('ladder_ota_bad'),trying=localStorage.getItem('ladder_ota_trying'),ok=localStorage.getItem('ladder_ota_ok');
+    localStorage.removeItem('ladder_ota_html');
+    var path=localStorage.getItem('ladder_ota_path'),v=+(localStorage.getItem('ladder_ota_v')||0),bad=localStorage.getItem('ladder_ota_bad'),trying=localStorage.getItem('ladder_ota_trying'),ok=localStorage.getItem('ladder_ota_ok');
     if(trying&&trying!==ok){localStorage.setItem('ladder_ota_bad',trying);localStorage.removeItem('ladder_ota_trying');bad=trying;}
-    if(h&&v>BUNDLED&&String(v)!==bad){localStorage.setItem('ladder_ota_trying',String(v));go(h);return;}
+    if(path&&v>BUNDLED&&String(v)!==bad&&window.Capacitor&&window.Capacitor.convertFileSrc){localStorage.setItem('ladder_ota_trying',String(v));location.replace(window.Capacitor.convertFileSrc(path));return;}
   }catch(e){}
   bundled();
 })();

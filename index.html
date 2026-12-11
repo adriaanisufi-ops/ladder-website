@@ -4476,12 +4476,12 @@ function autoBackupNow(){try{if(!autoBk.ready)return;if(!localStorage.getItem('l
   function check(){try{fetch('https://ladder-website-xi.vercel.app/index.html?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
       var m=t.match(/LADDER v(\d+)/),v=m?+m[1]:0;if(!v||v<=me||t.length<50000)return;
       if(String(v)===localStorage.getItem('ladder_ota_bad'))return;
-      if(+((localStorage.getItem('ladder_ota_html')||'').match(/LADDER v(\d+)/)||[0,0])[1]===v)return;
-      try{localStorage.setItem('ladder_ota_html',t);fresh=true;}catch(e){}
+      if(+(localStorage.getItem('ladder_ota_v')||0)===v)return;
+      liveCall('otaSave',{html:t,v:v}).then(function(r){if(r&&r.ok&&r.path){try{localStorage.setItem('ladder_ota_v',String(v));localStorage.setItem('ladder_ota_path',r.path);localStorage.removeItem('ladder_ota_html');fresh=true;}catch(e){}}}).catch(function(){});
     }).catch(function(){});}catch(e){}}
   setTimeout(check,3000);
   var hid=0;
-  document.addEventListener('visibilitychange',function(){if(document.hidden){hid=Date.now();}else{if(fresh&&Date.now()-hid>20000){try{autoBackupNow&&autoBackupNow();}catch(e){}setTimeout(function(){location.reload();},300);}else if(Date.now()-hid>600000)check();}});
+  document.addEventListener('visibilitychange',function(){if(document.hidden){hid=Date.now();}else{if(fresh&&Date.now()-hid>20000){try{autoBackupNow&&autoBackupNow();}catch(e){}setTimeout(function(){location.href='/index.html';},300);}else if(Date.now()-hid>600000)check();}});
 })();
 /* v117: start fresh. Everything is kept in a backup on this phone and can come back with one tap. */
 var freshArm='';
@@ -4490,7 +4490,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v148</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v149</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
