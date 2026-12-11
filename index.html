@@ -3620,6 +3620,7 @@ var LADDER_EX=['3 pages of my plan written','1 job application sent','Chapter 4 
 function ladderEx(salt){var d=new Date();return LADDER_EX[(d.getDate()*5+d.getMonth()*3+(salt||0))%LADDER_EX.length];}
 function kmAdd(km,why){km=+km||0;if(!km)return;S.kmDebt=(+S.kmDebt||0)+km;try{var l=JSON.parse(localStorage.getItem('ladder_km_add')||'[]');var t=Date.now();if(l.length&&l[l.length-1].at>=t)t=l[l.length-1].at+1;l.push({at:t,km:km,why:why});localStorage.setItem('ladder_km_add',JSON.stringify(l.slice(-40)));}catch(e){}}
 setTimeout(function(){try{if(!localStorage.getItem('ladder_debt_reset_v140')&&S){localStorage.setItem('ladder_debt_reset_v140','1');var old=+S.kmDebt||0;if(old>0){localStorage.setItem('ladder_debt_cleared',JSON.stringify({at:Date.now(),km:old}));S.kmDebt=0;save();try{updateStats();}catch(e){}}}}catch(e){}},900);
+setTimeout(function(){try{if(!localStorage.getItem('ladder_km0_1211')&&S){localStorage.setItem('ladder_km0_1211','1');S.kmDebt=0;save();localStorage.removeItem('ladder_km_add');try{updateStats();}catch(e){}}}catch(e){}},1200);
 function fmtHMS(totalSec){
   totalSec=Math.max(0,Math.round(totalSec));
   var h=Math.floor(totalSec/3600);
@@ -4489,7 +4490,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v146</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v147</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -6500,7 +6501,7 @@ var COACH_URL='';
   function jget(k,f){try{var v=JSON.parse(localStorage.getItem(k)||'');return v==null?f:v;}catch(e){return f;}}
   function E(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
   function wc(t){t=(t||'').trim();return t?t.split(/\s+/).length:0;}
-  function cfg(){var c=jget('ladder_lock',{});nightRoll(c);return {night:!!c.night,nfrom:(c.nfrom==null?1350:+c.nfrom),nnext:c.nnext||null,relock:c.relock||'',tasks:!!c.tasks,ai:!!c.ai,pass:+c.pass||0,glass:+c.glass||0,bday:c.bday||'',bused:+c.bused||0,buntil:+c.buntil||0};}
+  function cfg(){var c=jget('ladder_lock',{});nightRoll(c);return {glassOn:!!c.glassOn,adult:!!c.adult,adultOff:+c.adultOff||0,night:!!c.night,nfrom:(c.nfrom==null?1350:+c.nfrom),nnext:c.nnext||null,relock:c.relock||'',tasks:!!c.tasks,ai:!!c.ai,pass:+c.pass||0,glass:+c.glass||0,bday:c.bday||'',bused:+c.bused||0,buntil:+c.buntil||0};}
   var BREAKS=2,BREAK_MIN=5;
   function breaksLeft(){var c=cfg();return c.bday===dk()?Math.max(0,BREAKS-c.bused):BREAKS;}
   function breakN(){return +(localStorage.getItem('ladder_break_n')||0);}
@@ -6574,7 +6575,7 @@ var COACH_URL='';
   };
   function nsync(){
     var s=state();
-    var o={mode:s.c.tasks,doneDay:(s.c.tasks&&!s.realLocked&&!s.rk)?dk():'',relock:!!s.rk,nightOn:!!(s.c.tasks&&s.c.night),nightFrom:s.c.nfrom,amDoneDay:amDone()?dk():'',ai:s.c.ai,passUntil:s.c.pass,winFrom:s.w?s.w.from:-1,winTo:s.w?s.w.to:-1,glassUntil:s.c.glass,focus:!!(window.workRunning&&workRunning()&&s.c.tasks),widget:(function(){try{return JSON.stringify(window.widgetData?widgetData():{});}catch(e){return '{}';}})(),workUntil:(function(){try{var wi=window.workInfo&&workInfo();return wi?wi.deadline:0;}catch(e){return 0;}})(),workTitle:(function(){try{var wi=window.workInfo&&workInfo();return wi?wi.title:'';}catch(e){return '';}})(),breakUntil:s.c.buntil,openCount:s.o.open.length,openFirst:String(s.o.open[0]||'').slice(0,80),vaultHas:!!(window.vaultCount&&vaultCount()>0)};
+    var o={mode:s.c.tasks,doneDay:(s.c.tasks&&!s.realLocked&&!s.rk)?dk():'',relock:!!s.rk,adult:adultNow(s.c),nightOn:!!(s.c.tasks&&s.c.night),nightFrom:s.c.nfrom,amDoneDay:amDone()?dk():'',ai:s.c.ai,passUntil:s.c.pass,winFrom:s.w?s.w.from:-1,winTo:s.w?s.w.to:-1,glassUntil:s.c.glass,focus:!!(window.workRunning&&workRunning()&&s.c.tasks),widget:(function(){try{return JSON.stringify(window.widgetData?widgetData():{});}catch(e){return '{}';}})(),workUntil:(function(){try{var wi=window.workInfo&&workInfo();return wi?wi.deadline:0;}catch(e){return 0;}})(),workTitle:(function(){try{var wi=window.workInfo&&workInfo();return wi?wi.title:'';}catch(e){return '';}})(),breakUntil:s.c.buntil,openCount:s.o.open.length,openFirst:String(s.o.open[0]||'').slice(0,80),vaultHas:!!(window.vaultCount&&vaultCount()>0)};
     try{liveCall('lock',o).then(function(r){var n=!!(r&&r.ok);if(n!==native){native=n;paint();}}).catch(function(){if(native!==false){native=false;paint();}});}catch(e){native=false;}
   }
   function gateCheck(){
@@ -6650,6 +6651,7 @@ var COACH_URL='';
       +'<div class="cp-lab">Right now</div><div class="cp-why" style="margin:0 0 6px;color:rgba(244,240,232,.85)">'+status(s)+'</div>'
       +(s.rk?'<div class="cp-why" style="margin:6px 0 10px;color:var(--lime)">Locked again by you. Your apps open when your next focus block of 30 minutes is finished.</div>':(s.c.tasks&&!s.realLocked?'<button class="cp-btn" style="margin:6px 0 10px" onclick="lockRelock()">LOCK AGAIN UNTIL MY NEXT BLOCK</button>':''))
       +nightHTML(s)
+      +adultHTML(s)
       +glassHTML(s)
       +stHTML()
       +'<button class="cp-btn ghost" onclick="lockPreview(\'tasks\')">See the lock screen</button><button class="cp-btn ghost" onclick="lockPreview(\'ai\')">See the think first screen</button>'
@@ -6661,17 +6663,19 @@ var COACH_URL='';
     return '<button class="cp-btn ghost" style="margin-top:10px" onclick="lockBreak()">'+(b.apps?(b.left?'TAKE A '+BREAK_MIN+' MIN BREAK ('+b.left+' LEFT TODAY)':'NO BREAKS LEFT TODAY'):'CHOOSE BREAK APPS FIRST')+'</button>';}
   function glassHTML(s){
     if(!s.c.tasks)return '';
+    if(!s.c.glassOn&&!s.glass)return '<div class="cp-lab" style="margin-top:18px">Emergency exit</div><div class="cp-why" style="margin:0 0 8px">Off. No way out until your work is done. Want an emergency button? Turn it on below.</div><button class="fl-edit" onclick="lockGlassToggle(true)">Turn on break the glass</button>';
     var h='';
     if(s.locked){h+='<div class="cp-lab">Emergency</div><div class="cp-why" style="margin:0 0 8px">Break the glass and your apps open for '+GLASS_MIN+' minutes. It costs '+GLASS_KM+' km on your debt, walked for real. Freedom has a price.</div>'
       +'<button class="cp-btn ghost" style="border-color:'+(glassArm?'var(--red)':'rgba(255,45,45,.4)')+';color:var(--red)" onclick="lockGlass()">'+(glassArm?'TAP AGAIN. +'+GLASS_KM+' KM, OPEN '+GLASS_MIN+' MIN':'BREAK THE GLASS')+'</button>';}
     if(glassMsg)h+='<div class="cp-why" style="margin:8px 0 0;color:var(--lime)">'+E(glassMsg)+'</div>';
+    if(!s.glass&&s.c.glassOn)h+='<button class="fl-edit" onclick="lockGlassToggle(false)">Turn off break the glass</button>';
     if(s.glass)h+='<div id="glassLeft" style="font-family:\'Bebas Neue\',sans-serif;font-size:3.4rem;line-height:1;color:var(--red);margin:14px 0 2px">'+gl(s.c.glass-Date.now())+'</div><div class="cp-why" style="margin:0">Then it locks again by itself.</div>';
     if(s.glass)h+='<button class="cp-btn" style="margin-top:10px" onclick="lockGlassEnd()">LOCK AGAIN NOW</button><button class="cp-btn ghost" onclick="lockGlassTell()">Tell your partner</button>';
     return h;
   }
   function gl(ms){var t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+((t%60)<10?'0':'')+(t%60);}
   setInterval(function(){var e=document.getElementById('glassLeft');if(!e)return;var c=cfg();if(Date.now()>=c.glass){paint();return;}e.textContent=gl(c.glass-Date.now());},1000);
-  window.lockGlass=function(){
+  window.lockGlass=function(){if(!cfg().glassOn)return;
     var s=state();if(!s.locked)return;
     if(!glassArm){glassArm=true;paint();setTimeout(function(){if(glassArm){glassArm=false;paint();}},4000);return;}
     glassArm=false;var c=cfg();c.glass=Date.now()+GLASS_MIN*60000;put(c);try{if(window.liveStart)setTimeout(liveStart,100);}catch(e){}
@@ -6687,6 +6691,17 @@ var COACH_URL='';
   window.lockRelock=function(){var c=cfg();if(!c.tasks)return;c.relock=dk();put(c);try{if(window.hap)hap('heavy');}catch(e){}nsync();paint();try{if(window.floorRender)floorRender();}catch(e){}try{if(window.refreshTiles)refreshTiles();}catch(e){}};
   window.lockRelockEnd=function(){var c=cfg();if(!c.relock)return;c.relock='';put(c);nsync();paint();try{if(window.floorRender)floorRender();}catch(e){}};
   window.lockRelockState=function(){var s=state();return {can:s.c.tasks&&!s.realLocked&&!s.rk,on:!!s.rk};};
+  /* v147: break the glass is something you choose. Off by default. Turning it on is instant, off is instant too. */
+  window.lockGlassToggle=function(on){var c=cfg();c.glassOn=!!on;put(c);paint();};
+  /* v147: adult content filter. On at once. Off only 24 hours after you ask. */
+  function adultNow(c){return c.adult&&!(c.adultOff&&Date.now()>=c.adultOff);}
+  window.lockAdult=function(on){var c=cfg();if(on){c.adult=true;c.adultOff=0;}else if(adultNow(c)&&!c.adultOff){c.adultOff=Date.now()+24*3600000;}put(c);try{if(window.hap)hap('medium');}catch(e){}nsync();paint();};
+  window.lockAdultCancelOff=function(){var c=cfg();c.adultOff=0;put(c);nsync();paint();};
+  function adultHTML(s){var c=s.c,on=adultNow(c);
+    var h='<div class="cp-lab" style="margin-top:18px">Adult content filter</div><div class="cp-why" style="margin:0 0 8px">Blocks adult websites in Safari and in other apps, through Apple Screen Time. It works on its own, also when your phone lock is off.</div>';
+    if(!on)return h+'<button class="cp-btn" onclick="lockAdult(true)">TURN ON THE FILTER</button>';
+    if(c.adultOff)return h+'<div class="cp-why" style="margin:0 0 8px;color:var(--lime)">On. Goes off '+new Date(c.adultOff).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})+'.</div><button class="fl-edit" onclick="lockAdultCancelOff()">Keep it on</button>';
+    return h+'<div class="cp-why" style="margin:0 0 8px;color:var(--lime)">On.</div><button class="fl-edit" onclick="lockAdult(false)">Turn off (takes 24 hours)</button>';}
   window.lockGlassEnd=function(){var c=cfg();if(Date.now()>=c.glass)return;c.glass=0;put(c);try{if(window.liveEnd)liveEnd();}catch(e){}glassMsg='Locked again. Good.';try{if(window.hap)hap('medium');}catch(e){}nsync();paint();try{if(window.refreshTiles)refreshTiles();}catch(e){}try{if(window.floorRender)floorRender();}catch(e){}};
   window.lockBreakEnd=function(){var c=cfg();if(Date.now()>=c.buntil)return;c.buntil=0;put(c);try{if(window.liveEnd)liveEnd();}catch(e){}try{if(window.hap)hap('medium');}catch(e){}nsync();paint();try{if(window.floorRender)floorRender();}catch(e){}};
   window.lockGlassTell=function(){
