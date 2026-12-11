@@ -121,6 +121,9 @@
 .mq-more span{font-size:1.4rem;line-height:1;font-weight:300;}
 .mq-more:active{background:rgba(212,240,0,.14);}
 
+
+/* v150: tab bar flat against the bottom edge, full width */
+#nav{left:0 !important;right:0 !important;bottom:0 !important;height:calc(66px + var(--sab)) !important;padding:8px 8px calc(8px + var(--sab)) !important;border-radius:0 !important;border:0 !important;border-top:1px solid var(--line) !important;box-shadow:none !important;}
 </style>
 <script src="vendor/d3.min.js"></script>
 <script type="module">
@@ -4490,7 +4493,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v149</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v150</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
