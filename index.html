@@ -4493,7 +4493,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v150</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v151</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -7083,23 +7083,5 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <div id="lockOv" class="lk-ov"></div>
 <div id="sendSheet" class="ss-wrap"><div class="ss-card"><div class="lbl" id="ssTitle" style="margin-bottom:8px"></div><div class="ss-note" id="ssNote"></div><textarea class="ss-ta" id="ssText"></textarea><button class="sh-go" id="ssGo"></button><button class="ss-cancel" onclick="closeSheet()">Cancel</button></div></div>
 <div id="ovTop"></div>
-<div id="openSplash" style="position:fixed;inset:0;z-index:3000;background:#050505;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease" onclick="splashDone()">
-  <video id="openVid" muted playsinline autoplay preload="auto" style="width:100%;height:100%;object-fit:cover" src="https://d8j0ntlcm91z4.cloudfront.net/user_3N3hXCTdiTAPRaeDJNHz8MsH9ha/hf_20261211_223613_d7eb86b1-30dd-4b73-8ebf-c0ca526c88f6.mp4"></video>
-  <div style="position:absolute;bottom:calc(30px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.2em;color:rgba(244,240,232,.45);text-transform:uppercase">Tap to begin</div>
-</div>
-<script>
-/* v148: opening. A short night drive (made with Higgsfield), then straight to today. Once per start, never blocks:
-   no video within 1.5 s, or 4 s passed, and it is gone. */
-(function(){
-  var sp=document.getElementById('openSplash'),v=document.getElementById('openVid'),done=false;
-  window.splashDone=function(){if(done)return;done=true;sp.style.opacity='0';setTimeout(function(){sp.remove();},650);try{goTo('s-morning');}catch(e){}};
-  var started=false;
-  v.addEventListener('playing',function(){started=true;});
-  v.addEventListener('ended',function(){splashDone();});
-  v.addEventListener('error',function(){splashDone();});
-  setTimeout(function(){if(!started)splashDone();},1500);
-  setTimeout(splashDone,4200);
-})();
-</script>
 </body>
 </html>
