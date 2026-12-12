@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="UTF-8"><script>/* v154: a version downloaded over the internet runs from Documents; fonts and d3 come from the app itself */if(location.href.indexOf("_capacitor_file_")>-1)document.write('<base href="capacitor://localhost/">');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>LADDER</title>
 <style>
@@ -4493,7 +4493,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v153</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v154</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -5569,7 +5569,6 @@ function ladderHeaders(){return {'Content-Type':'application/json','x-ladder-use
   function workMs(){return wstate().tot;}
   function goalMs(){return blocksGoal()*BLOCK;}
   function hm(ms){var m=Math.floor(ms/60000);return Math.floor(m/60)+':'+((m%60)<10?'0':'')+(m%60);}
-  window.splashFocus=function(){return hm(workMs())+' of '+hm(goalMs());};
   /* a block is done: tally it, stop the clock, open the phone again */
   var lastN=-1;
   function blockCheck(){var w=wstate();if(lastN<0){lastN=w.n;return false;}if(w.n<=lastN){lastN=w.n;return false;}lastN=w.n;try{if(window.lockRelockEnd)lockRelockEnd();}catch(e){}
@@ -7089,28 +7088,5 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <div id="lockOv" class="lk-ov"></div>
 <div id="sendSheet" class="ss-wrap"><div class="ss-card"><div class="lbl" id="ssTitle" style="margin-bottom:8px"></div><div class="ss-note" id="ssNote"></div><textarea class="ss-ta" id="ssText"></textarea><button class="sh-go" id="ssGo"></button><button class="ss-cancel" onclick="closeSheet()">Cancel</button></div></div>
 <div id="ovTop"></div>
-<div id="openSplash" style="position:fixed;inset:0;z-index:3000;background:#050505;transition:opacity .6s ease" onclick="splashDone()">
-  <video id="openVid" muted playsinline autoplay preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" src="https://d8j0ntlcm91z4.cloudfront.net/user_3N3hXCTdiTAPRaeDJNHz8MsH9ha/hf_20261212_130435_8933559b-fd5c-48ad-b947-7d9189e20ebb.mp4"></video>
-  <div id="spSlogan" style="position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-family:'Bebas Neue',sans-serif;font-size:3.2rem;letter-spacing:.04em;color:#fff;white-space:nowrap;opacity:0;transition:opacity .8s ease;text-shadow:0 2px 24px rgba(0,0,0,.6)">DO IT OR DON'T.</div>
-  <div id="spDay" style="position:absolute;bottom:calc(34px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.12em;color:#c8ff00;opacity:0;transition:opacity .8s ease"></div>
-</div>
-<script>
-/* v153: opening. The ladder video (Higgsfield), DO IT OR DON'T. after 2 s, day and focus time at the bottom.
-   Once per app start. Tap skips. No video within 1.5 s: gone at once, it never blocks. */
-(function(){
-  var sp=document.getElementById('openSplash'),v=document.getElementById('openVid'),done=false;
-  window.splashDone=function(){if(done)return;done=true;sp.style.opacity='0';setTimeout(function(){sp.remove();},650);try{goTo('s-morning');}catch(e){}};
-  try{if(sessionStorage.getItem('ladder_splash')){done=true;sp.remove();return;}sessionStorage.setItem('ladder_splash','1');}catch(e){}
-  function info(){var t='';try{var fs=parseInt(localStorage.getItem('ladder_first_seen')||'0',10);if(fs){var a=new Date(fs);a.setHours(0,0,0,0);var b=new Date();b.setHours(0,0,0,0);t='Day '+(Math.round((b-a)/86400000)+1);}}catch(e){}
-    try{if(window.splashFocus)t+=(t?' \u00b7 ':'')+splashFocus();}catch(e){}return t;}
-  var started=false;
-  v.addEventListener('playing',function(){if(started)return;started=true;
-    setTimeout(function(){if(done)return;document.getElementById('spDay').textContent=info();document.getElementById('spSlogan').style.opacity='1';document.getElementById('spDay').style.opacity='1';},2000);
-    setTimeout(splashDone,6000);});
-  v.addEventListener('ended',function(){setTimeout(splashDone,600);});
-  v.addEventListener('error',function(){splashDone();});
-  setTimeout(function(){if(!started)splashDone();},1500);
-})();
-</script>
 </body>
 </html>
