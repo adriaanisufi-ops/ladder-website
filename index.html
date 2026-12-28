@@ -4495,7 +4495,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v155</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v156</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -6704,14 +6704,15 @@ var COACH_URL='';
   /* v147: break the glass is something you choose. Off by default. Turning it on is instant, off is instant too. */
   window.lockGlassToggle=function(on){var c=cfg();c.glassOn=!!on;put(c);paint();};
   /* v147: adult content filter. On at once. Off only 24 hours after you ask. */
-  function adultNow(c){return c.adult&&!(c.adultOff&&Date.now()>=c.adultOff);}
-  window.lockAdult=function(on){var c=cfg();if(on){c.adult=true;c.adultOff=0;}else if(adultNow(c)&&!c.adultOff){c.adultOff=Date.now()+24*3600000;}put(c);try{if(window.hap)hap('medium');}catch(e){}nsync();paint();};
+  /* v156: no way to turn the filter off once it is on */
+  function adultNow(c){return !!c.adult;}
+  window.lockAdult=function(on){var c=cfg();if(on){c.adult=true;c.adultOff=0;}put(c);try{if(window.hap)hap('medium');}catch(e){}nsync();paint();};
   window.lockAdultCancelOff=function(){var c=cfg();c.adultOff=0;put(c);nsync();paint();};
   function adultHTML(s){var c=s.c,on=adultNow(c);
     var h='<div class="cp-lab" style="margin-top:18px">Adult content filter</div><div class="cp-why" style="margin:0 0 8px">Blocks adult websites in Safari and in other apps, through Apple Screen Time. It works on its own, also when your phone lock is off.</div>';
     if(!on)return h+'<button class="cp-btn" onclick="lockAdult(true)">TURN ON THE FILTER</button>';
-    if(c.adultOff)return h+'<div class="cp-why" style="margin:0 0 8px;color:var(--lime)">On. Goes off '+new Date(c.adultOff).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})+'.</div><button class="fl-edit" onclick="lockAdultCancelOff()">Keep it on</button>';
-    return h+'<div class="cp-why" style="margin:0 0 8px;color:var(--lime)">On.</div><button class="fl-edit" onclick="lockAdult(false)">Turn off (takes 24 hours)</button>';}
+    if(c.adultOff){c.adultOff=0;put(c);}
+    return h+'<div class="cp-why" style="margin:0 0 8px;color:var(--lime)">On. This stays on. There is no off.</div>';}
   window.lockGlassEnd=function(){var c=cfg();if(Date.now()>=c.glass)return;c.glass=0;put(c);try{if(window.liveEnd)liveEnd();}catch(e){}glassMsg='Locked again. Good.';try{if(window.hap)hap('medium');}catch(e){}nsync();paint();try{if(window.refreshTiles)refreshTiles();}catch(e){}try{if(window.floorRender)floorRender();}catch(e){}};
   window.lockBreakEnd=function(){var c=cfg();if(Date.now()>=c.buntil)return;c.buntil=0;put(c);try{if(window.liveEnd)liveEnd();}catch(e){}try{if(window.hap)hap('medium');}catch(e){}nsync();paint();try{if(window.floorRender)floorRender();}catch(e){}};
   window.lockGlassTell=function(){
