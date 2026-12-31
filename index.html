@@ -4498,7 +4498,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v157</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v158</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -6515,7 +6515,7 @@ var COACH_URL='';
   function E(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
   function wc(t){t=(t||'').trim();return t?t.split(/\s+/).length:0;}
   function cfg(){var c=jget('ladder_lock',{});nightRoll(c);return {glassOn:!!c.glassOn,adult:!!c.adult,adultOff:+c.adultOff||0,night:!!c.night,nfrom:(c.nfrom==null?1350:+c.nfrom),nnext:c.nnext||null,relock:c.relock||'',tasks:!!c.tasks,ai:!!c.ai,pass:+c.pass||0,glass:+c.glass||0,bday:c.bday||'',bused:+c.bused||0,buntil:+c.buntil||0};}
-  var BREAKS=2,BREAK_MIN=5;
+  var BREAKS=3,BREAK_MIN=5; /* v158: 3 breaks of 5 minutes a day */
   function breaksLeft(){var c=cfg();return c.bday===dk()?Math.max(0,BREAKS-c.bused):BREAKS;}
   function breakN(){return +(localStorage.getItem('ladder_break_n')||0);}
   /* once, for testing on 2 December 2026: the two breaks of today come back */
@@ -7148,6 +7148,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       else if(mode==='no')h+='<div class="cp-why">What was I protecting? One line.</div><textarea id="wProt" class="li w-ta" placeholder="My comfort, my image, my mood"></textarea><div class="cp-why">Tomorrow\'s smaller version</div><textarea id="wNext" class="li w-ta"></textarea><button class="cp-btn" onclick="wordNo()">CLOSE THE DAY</button><button class="cp-btn ghost" onclick="wordMode(\'\')">BACK</button>';
       else h+='<button class="cp-btn" onclick="wordMode(\'yes\')">YES</button><button class="cp-btn ghost" onclick="wordMode(\'no\')">NO</button>';
     }
+    /* v158: 3 breaks of 5 minutes a day while your word is still open */
+    var b=null;try{b=window.lockBreakState?lockBreakState():null;}catch(e){}
+    if(b&&b.lock&&!(w&&w.done)){
+      if(b.on){var d=new Date(b.until);h+='<div class="w-lab">Break</div><div class="cp-why" style="color:var(--lime)">Phone open until '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'. Then it locks again by itself.</div><button class="cp-btn ghost" onclick="lockBreakEnd();setTimeout(wordRender,300)">BACK TO WORK NOW</button>';}
+      else h+='<div class="w-lab">Break</div><button class="cp-btn ghost"'+(b.left?'':' style="opacity:.4"')+' onclick="lockBreak();setTimeout(wordRender,300)">'+(b.left?'OPEN PHONE 5 MIN ('+b.left+' OF 3 LEFT)':'NO BREAKS LEFT TODAY')+'</button>';
+    }
     if(msg)h+='<div class="cp-why" style="color:var(--red)">'+E(msg)+'</div>';
     h+='<div class="w-week" aria-label="Last 7 days">'+[6,5,4,3,2,1,0].map(function(i){var x=get('ladder_word_'+back(i),null);return '<i class="'+(x?(x.done?'ok':(x.ans==='no'?'no':'open')):'')+'"></i>';}).join('')+'</div>';
     h+='<div class="w-lab">From your book</div><div class="w-line">'+E(line())+'</div>';
@@ -7161,6 +7167,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   window.wordLock=function(){try{openPanel('pg-lock');}catch(e){}};
   var g=window.goTo;window.goTo=function(id){if(id==='s-morning'||id==='s-goals'||id==='s-mirror'||id==='s-ladder')id='s-word';var r=g.apply(this,[id]);if(id==='s-word')wordRender();return r;};
   var day=key();setInterval(function(){if(key()!==day){day=key();mode='';if(window.curScreen==='s-word')wordRender();}},60000);
+  var bOn=false;setInterval(function(){var o=false;try{o=!!(window.lockBreakState&&lockBreakState().on);}catch(e){}if(o!==bOn){bOn=o;if(window.curScreen==='s-word')wordRender();}},5000);
   wordRender();
 })();
 </script>
