@@ -968,6 +968,7 @@ body.wp-on #wpMoreBtn{display:none!important}
   <button class="boot-enter" onclick="enterApp()" type="button">Start Today &rarr;</button>
 </div>
 
+<div class="screen" id="s-word"><div class="inner"><div class="lbig">LAD<span>DER</span></div><div id="wordBox"></div></div></div>
 <div class="screen day-simple" id="s-morning">
   <div class="inner">
     <div class="tbar" id="tM"></div>
@@ -1526,10 +1527,12 @@ body.wp-on #wpMoreBtn{display:none!important}
 
 <div id="taskPill" onclick="goTo('s-morning')"><div class="tp-row"><div class="tp-l"><div class="tp-k">Finish by <span id="tpBy"></span></div><div class="tp-t" id="tpText"></div></div><div class="tp-time" id="tpTime">00:00</div></div><div class="tp-bar"><div class="tp-fill" id="tpFill"></div></div><div id="tpLive" onclick="event.stopPropagation();liveStart()" style="font:10px/1.3 ui-monospace,monospace;color:#c8f03c;opacity:.8;margin-top:6px;word-break:break-all">live: init</div></div>
 <nav id="nav" class="hidden">
-  <button class="nb on" data-s="s-morning" onclick="goTo('s-morning')" aria-label="day"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="nl">day</span></button>
-  <button class="nb" data-s="s-goals" onclick="goTo('s-goals')" aria-label="goals"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span class="nl">goals</span></button>
-  <button class="nb" data-s="s-mirror" onclick="goTo('s-mirror')" aria-label="mirror"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="nl">mirror</span></button>
-  <button class="nb" data-s="s-ladder" onclick="goTo('s-ladder')" aria-label="ladder"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v18M17 3v18M7 7h10M7 12h10M7 17h10"/></svg></span><span class="nl">ladder</span></button>
+  <button class="nb on" data-s="s-word" onclick="goTo('s-word')" aria-label="today"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="nl">today</span></button>
+  <button class="nb" onclick="wordLock()" aria-label="lock"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span class="nl">lock</span></button>
+  <button class="nb" style="display:none" data-s="s-morning" onclick="goTo('s-morning')" aria-label="day"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="nl">day</span></button>
+  <button class="nb" style="display:none" data-s="s-goals" onclick="goTo('s-goals')" aria-label="goals"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span class="nl">goals</span></button>
+  <button class="nb" style="display:none" data-s="s-mirror" onclick="goTo('s-mirror')" aria-label="mirror"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="nl">mirror</span></button>
+  <button class="nb" style="display:none" data-s="s-ladder" onclick="goTo('s-ladder')" aria-label="ladder"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v18M17 3v18M7 7h10M7 12h10M7 17h10"/></svg></span><span class="nl">ladder</span></button>
 </nav>
 
 <div id="tour"><button class="t-skip" onclick="closeTour()">Skip</button><div class="t-body" id="tBody"></div><div class="t-foot"><div class="t-dots" id="tDots"></div><button class="t-next" id="tNext" onclick="tourNext()">Next</button></div></div>
@@ -4495,7 +4498,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v156</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v157</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -6530,6 +6533,8 @@ var COACH_URL='';
   function items(){
     /* v143: your goal deliverables decide the lock. Done = open, also when to dos or km are left.
        No deliverables on your goals? Then your to dos decide. */
+    /* v157: your word for today decides the lock. No word or not kept yet: closed. */
+    if(window.wordToday){var W=null;try{W=wordToday();}catch(e){}return {open:(W&&W.done)?[]:[W?W.t:'Give your word for today'],total:1};}
     var V=jget('ladder_dlv_'+dk(),{}),open=[],total=0,nb=0;try{nb=window.workBlocks?workBlocks().n:0;}catch(e){}
     try{loadGoals().forEach(function(g){(g.actions||[]).forEach(function(a){if(!a||!a.text)return;total++;var ok=false;try{ok=isActionDone(a);}catch(e){}
       var m=String(a.text).match(/(\d+)\s*(x\s*)?(focus|block|blok|period|session|pomodoro)/i);if(!ok&&m&&nb>=+m[1])ok=true;
@@ -6541,7 +6546,7 @@ var COACH_URL='';
   function win(){try{return window.ruleWindow?ruleWindow():null;}catch(e){return null;}}
   /* v145: night lock. From your start time until your morning routine is done, the apps stay shut.
      Stricter (on, earlier) works at once. Looser (off, later) only from tomorrow. */
-  function amDone(){try{var w=window.widgetData?widgetData():null;return !!(w&&w.amT>0&&w.am>=w.amT);}catch(e){return false;}}
+  function amDone(){try{if(window.wordToday)return !!wordToday();var w=window.widgetData?widgetData():null;return !!(w&&w.amT>0&&w.am>=w.amT);}catch(e){return false;}}
   function nowMin(){var d=new Date();return d.getHours()*60+d.getMinutes();}
   function nightNow(c){if(!c.night)return false;var m=nowMin(),f=(c.nfrom==null?1350:+c.nfrom);if(f>=720)return m>=f||(m<720&&!amDone());return m>=f&&m<720&&!amDone();}
   function tmrw(){var d=new Date();d.setDate(d.getDate()+1);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
@@ -6605,9 +6610,9 @@ var COACH_URL='';
     if(s.o.total===0){top='No deliverables, no scrolling.';list='<div class="lk-p">You have not written the deliverables for today yet. Write them first.</div>';}
     else if(!s.o.open.length&&s.outside){top='Your deliverables are done. Social media opens at '+s.w.fromTxt+' and closes at '+s.w.toTxt+'. Your own rule.';list='';}
     else if(!s.o.open.length){top='Nothing open right now. This is what you see while something still is.';list='';}
-    else{top='Finish what you said you would do. '+s.o.open.length+' of '+s.o.total+' still open.';list=s.o.open.map(function(t){return '<div class="lk-li"><i></i><span>'+E(t)+'</span></div>';}).join('');}
+    else{top='You gave your word. Keep it, then your apps open.';list=s.o.open.map(function(t){return '<div class="lk-li"><i></i><span>'+E(t)+'</span></div>';}).join('');}
     e.innerHTML='<div><div class="lk-k">Your apps are closed</div><div class="lk-h">LOCKED.</div><div class="lk-p" style="margin-bottom:14px">'+top+'</div>'+list+'</div>'
-      +'<div><button class="cp-btn" onclick="lockClose();goTo(\'s-morning\')">GO TO MY DAY</button></div>';
+      +'<div><button class="cp-btn" onclick="lockClose();goTo(\'s-word\')">GO TO MY WORD</button></div>';
     e.classList.add('on');if(window.hap)hap('heavy');
   }
   function showThink(){
@@ -6656,7 +6661,7 @@ var COACH_URL='';
     var hint=arm==='tasks'?'<div class="cp-why" style="margin:8px 0 0;color:var(--lime)">Tap again to lock. You can only switch it off once the deliverables for today are done.</div>'
       :(arm==='stay'?'<div class="cp-why" style="margin:8px 0 0;color:var(--red)">Still locked. Finish the deliverables for today, then you can switch it off.</div>':'');
     el.innerHTML='<div class="lbl" style="margin-bottom:10px">Lock</div>'+where
-      +'<div class="lk-row"><div><div class="tl-t">Phone lock</div><div class="cp-why" style="margin:4px 0 0">Your chosen apps stay closed until the deliverables for today are done.'+(s.w?' After that they only open '+s.w.fromTxt+' to '+s.w.toTxt+', your social window rule.':'')+'</div>'+hint+'</div><button class="lk-sw'+(s.c.tasks?' on':'')+'" id="lkSwTasks" aria-label="Phone lock" aria-pressed="'+s.c.tasks+'" onclick="lockToggle(\'tasks\')"><i></i></button></div>'
+      +'<div class="lk-row"><div><div class="tl-t">Phone lock</div><div class="cp-why" style="margin:4px 0 0">Your chosen apps stay closed until you kept your word for today.'+(s.w?' After that they only open '+s.w.fromTxt+' to '+s.w.toTxt+', your social window rule.':'')+'</div>'+hint+'</div><button class="lk-sw'+(s.c.tasks?' on':'')+'" id="lkSwTasks" aria-label="Phone lock" aria-pressed="'+s.c.tasks+'" onclick="lockToggle(\'tasks\')"><i></i></button></div>'
       +'<div class="lk-row"><div><div class="tl-t">Think first</div><div class="cp-why" style="margin:4px 0 0">Your AI apps stay closed until you have written your own answer. Then they open for 15 minutes.</div></div><button class="lk-sw'+(s.c.ai?' on':'')+'" id="lkSwAi" aria-label="Think first" aria-pressed="'+s.c.ai+'" onclick="lockToggle(\'ai\')"><i></i></button></div>'
       +'<div class="cp-lab">Right now</div><div class="cp-why" style="margin:0 0 6px;color:rgba(244,240,232,.85)">'+status(s)+'</div>'
       +(s.rk?'<div class="cp-why" style="margin:6px 0 10px;color:var(--lime)">Locked again by you. Your apps open when your next focus block of 30 minutes is finished.</div>':(s.c.tasks&&!s.realLocked?'<button class="cp-btn" style="margin:6px 0 10px" onclick="lockRelock()">LOCK AGAIN UNTIL MY NEXT BLOCK</button>':''))
@@ -7091,5 +7096,73 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <div id="lockOv" class="lk-ov"></div>
 <div id="sendSheet" class="ss-wrap"><div class="ss-card"><div class="lbl" id="ssTitle" style="margin-bottom:8px"></div><div class="ss-note" id="ssNote"></div><textarea class="ss-ta" id="ssText"></textarea><button class="sh-go" id="ssGo"></button><button class="ss-cancel" onclick="closeSheet()">Cancel</button></div></div>
 <div id="ovTop"></div>
+<style>
+#s-word .w-lab{font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(244,240,232,.45);margin:26px 0 10px}
+#s-word .w-dir{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;line-height:1.05;letter-spacing:.03em;color:var(--white)}
+#s-word .w-word{font-family:'Bebas Neue',sans-serif;font-size:2.4rem;line-height:1;letter-spacing:.03em;color:var(--white);border-left:3px solid var(--dim);padding-left:12px}
+#s-word .w-word.ok{border-color:var(--lime)}#s-word .w-word.no{border-color:var(--red);opacity:.7}
+#s-word .w-yes{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--lime);letter-spacing:.05em;margin-bottom:6px}
+#s-word .w-noh{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--red);letter-spacing:.05em;margin-bottom:6px}
+#s-word .w-ta{min-height:46px;resize:none;margin-bottom:14px;font-size:.95rem}
+#s-word .cp-why{font-family:'IBM Plex Mono',monospace;font-size:.75rem;line-height:1.6;color:rgba(244,240,232,.6);margin:0 0 10px}
+#s-word .cp-btn{display:block;width:100%;margin:0 0 10px}
+#s-word .cp-btn.ghost{background:none;border:1px solid var(--dim);color:var(--white)}
+#s-word .w-week{display:flex;gap:8px;margin:28px 0 0}
+#s-word .w-week i{flex:1;height:6px;border-radius:3px;background:rgba(244,240,232,.12)}
+#s-word .w-week i.ok{background:var(--lime)}#s-word .w-week i.no{background:var(--red)}#s-word .w-week i.open{background:rgba(244,240,232,.35)}
+#s-word .w-line{font-family:'IBM Plex Mono',monospace;font-size:.85rem;line-height:1.7;color:rgba(244,240,232,.85);font-style:italic}
+</style>
+<script>
+/* v157: one screen. Where am I going. My word today. Did I do it. What was I protecting. One line from the book. */
+(function(){
+  var LINES=["This book only works if you actually work it.", "The day is the day, and it doesn't need to justify itself.", "You were in the gap, watching yourself fail to close it.", "And a gap, left alone, doesn't just sit there.", "The problem was never laziness in the way people usually mean it.", "It's a standard that outpaced the structure needed to reach it.", "Moving forward doesn't look like much from the outside.", "Getting ahead sprints, burns out, and blames the world for the crash.", "\"I want to do better\" isn't a desire, it's a mood.", "It has a number, a date, a reason you could say out loud without flinching.", "The vagueness is where most people's ambition quietly dies.", "Once you've actually named it, the next move is counterintuitive: stop announcing it.", "A real desire refuses to share the room with five other equally important desires.", "Something has to sit above the rest, at least for a season.", "That's the difference between a life that drifts and a life that moves.", "You want everything, but you don't want to do everything it takes to get it.", "This is exactly where a burning desire either becomes real or quietly downgrades into a wish.", "It's proof the desire is real enough to actually cost you something.", "Cheap wants never ask anything of you, and that's precisely why they never build anything either.", "The way out isn't self-punishment, no matter how tempting that feels.", "True belief in yourself can never be built on a foundation you privately know is dishonest.", "It's total, unambiguous clarity on exactly what you refuse to become.", "Nobody is coming to deliver the blueprint retroactively, no matter how deserved that would be.", "Your response, in any given moment, is yours.", "It also never lasts, because it was never actually built to last in the first place.", "Your brain doesn't learn from one enormous promise kept a single time, however dramatic.", "Not a spike, a rhythm that holds.", "Your job on any single given day isn't to transform your entire life in one sitting.", "Your job, much more modestly, is simply to not break the streak.", "That's the entire practice, and it's enough.", "None of this ever replaces action, and it was never meant to.", "Real self-respect isn't loud, and it doesn't need to announce itself to anyone.", "Get comfortable with the uncomfortable, deliberately and on purpose.", "This is quiet work, almost by definition.", "The spark was never actually missing, not for one single day of this.", "Knowledge without action is just entertainment.", "The spark was always yours to begin with."];
+  function pad(n){return ('0'+n).slice(-2);}
+  function key(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+  function back(n){var d=new Date();d.setDate(d.getDate()-n);return key(d);}
+  function get(k,f){try{var v=JSON.parse(localStorage.getItem(k)||'');return v==null?f:v;}catch(e){return f;}}
+  function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+  function E(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function val(id){var e=document.getElementById(id);return e?String(e.value||'').trim():'';}
+  function buzz(k){try{if(window.hap)hap(k);}catch(e){}}
+  /* the old first task popup belongs to the old day screen */
+  try{if(!localStorage.getItem('ladder_first_done'))localStorage.setItem('ladder_first_done','1');}catch(e){}
+  window.wordToday=function(){return get('ladder_word_'+key(),null);};
+  var mode='',msg='';
+  function line(){var d=new Date(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return LINES[(n+d.getFullYear())%LINES.length];}
+  window.wordRender=function(){
+    var el=document.getElementById('wordBox');if(!el)return;
+    var dir=get('ladder_dir','')||'',w=wordToday(),y=get('ladder_word_'+back(1),null),h='';
+    h+='<div class="w-lab" style="margin-top:0">Where am I going</div>';
+    if(!dir||mode==='dir')h+='<textarea id="wDir" class="li w-ta" placeholder="One sentence.">'+E(dir)+'</textarea><button class="cp-btn" onclick="wordDir()">SAVE</button>';
+    else h+='<div class="w-dir" onclick="wordMode(\'dir\')">'+E(dir)+'</div>';
+    h+='<div class="w-lab">My word today</div>';
+    if(!w){var pre=(y&&y.ans==='no'&&y.next)?y.next:'';
+      h+=(pre?'<div class="cp-why">Yesterday you made it smaller. Start here.</div>':'<div class="cp-why">One thing, small enough to finish. Your apps stay closed until it is done.</div>')
+        +'<textarea id="wWord" class="li w-ta" placeholder="3 companies called">'+E(pre)+'</textarea><button class="cp-btn" onclick="wordGive()">I GIVE MY WORD</button>';}
+    else{
+      h+='<div class="w-word'+(w.done?' ok':(w.ans==='no'?' no':''))+'">'+E(w.t)+'</div>';
+      h+='<div class="w-lab">Tonight: did I do it?</div>';
+      if(w.done)h+='<div class="w-yes">YES. YOU KEPT YOUR WORD.</div>'+(w.proof?'<div class="cp-why">Proof: '+E(w.proof)+'</div>':'')+'<div class="cp-why">Your apps are open.</div>';
+      else if(w.ans==='no')h+='<div class="w-noh">NO.</div><div class="cp-why">I was protecting: '+E(w.prot)+'</div><div class="cp-why">Tomorrow, smaller: '+E(w.next)+'</div><div class="cp-why">Your apps stay closed today. Tomorrow is a new word.</div>';
+      else if(mode==='yes')h+='<div class="cp-why">What can you show? The list, the page, the message you sent.</div><textarea id="wProof" class="li w-ta"></textarea><button class="cp-btn" onclick="wordYes()">YES, I DID IT</button><button class="cp-btn ghost" onclick="wordMode(\'\')">BACK</button>';
+      else if(mode==='no')h+='<div class="cp-why">What was I protecting? One line.</div><textarea id="wProt" class="li w-ta" placeholder="My comfort, my image, my mood"></textarea><div class="cp-why">Tomorrow\'s smaller version</div><textarea id="wNext" class="li w-ta"></textarea><button class="cp-btn" onclick="wordNo()">CLOSE THE DAY</button><button class="cp-btn ghost" onclick="wordMode(\'\')">BACK</button>';
+      else h+='<button class="cp-btn" onclick="wordMode(\'yes\')">YES</button><button class="cp-btn ghost" onclick="wordMode(\'no\')">NO</button>';
+    }
+    if(msg)h+='<div class="cp-why" style="color:var(--red)">'+E(msg)+'</div>';
+    h+='<div class="w-week" aria-label="Last 7 days">'+[6,5,4,3,2,1,0].map(function(i){var x=get('ladder_word_'+back(i),null);return '<i class="'+(x?(x.done?'ok':(x.ans==='no'?'no':'open')):'')+'"></i>';}).join('')+'</div>';
+    h+='<div class="w-lab">From your book</div><div class="w-line">'+E(line())+'</div>';
+    el.innerHTML=h;
+  };
+  window.wordMode=function(m){mode=m;msg='';wordRender();};
+  window.wordDir=function(){var v=val('wDir');if(v.length<3){msg='Write one sentence.';wordRender();return;}put('ladder_dir',v);mode='';msg='';buzz('medium');wordRender();};
+  window.wordGive=function(){var v=val('wWord');if(v.length<3){msg='Write what you give your word on.';wordRender();return;}if(wordToday())return;put('ladder_word_'+key(),{t:v,at:Date.now(),done:false,ans:''});mode='';msg='';buzz('heavy');wordRender();};
+  window.wordYes=function(){var w=wordToday();if(!w||w.ans)return;var p=val('wProof');if(p.length<3){msg='Say what you can show.';wordRender();return;}w.done=true;w.ans='yes';w.proof=p;w.doneAt=Date.now();put('ladder_word_'+key(),w);mode='';msg='';buzz('success');wordRender();};
+  window.wordNo=function(){var w=wordToday();if(!w||w.ans)return;var a=val('wProt'),b=val('wNext');if(a.length<2||b.length<3){msg='Both lines. What you protected, and tomorrow smaller.';wordRender();return;}w.ans='no';w.prot=a;w.next=b;w.noAt=Date.now();put('ladder_word_'+key(),w);mode='';msg='';buzz('medium');wordRender();};
+  window.wordLock=function(){try{openPanel('pg-lock');}catch(e){}};
+  var g=window.goTo;window.goTo=function(id){if(id==='s-morning'||id==='s-goals'||id==='s-mirror'||id==='s-ladder')id='s-word';var r=g.apply(this,[id]);if(id==='s-word')wordRender();return r;};
+  var day=key();setInterval(function(){if(key()!==day){day=key();mode='';if(window.curScreen==='s-word')wordRender();}},60000);
+  wordRender();
+})();
+</script>
 </body>
 </html>
