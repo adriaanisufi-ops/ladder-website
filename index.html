@@ -4498,7 +4498,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v160</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v161</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -7212,6 +7212,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     /* porn reset, small, at the bottom */
     h+=mode==='np'?'<div class="cp-why">Be honest. Did you watch porn?</div><button class="cp-btn ghost" style="border-color:var(--red);color:var(--red)" onclick="ladNp()">YES. START AGAIN FROM 0</button><button class="cp-btn ghost" onclick="wordMode(\'\')">NO, BACK</button>'
       :'<div class="cp-why" style="margin-top:14px;text-align:right"><span style="text-decoration:underline;cursor:pointer" onclick="wordMode(\'np\')">I slipped</span></div>';
+    try{var ps=window.protSummary?protSummary():null;if(ps&&ps.done<ps.total)h+='<div class="cp-why" style="margin-top:14px"><span style="text-decoration:underline;cursor:pointer;color:var(--lime)" onclick="wordLock()">Protection: '+ps.done+' of '+ps.total+' done. Finish the setup</span></div>';}catch(e){}
     h+='<div class="w-lab">From your book</div><div class="w-line">'+E(line())+'</div>';
     el.innerHTML=h;
   };
@@ -7231,6 +7232,40 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   var dk0=key();setInterval(function(){if(key()!==dk0){dk0=key();mode='';}if(window.curScreen==='s-word'&&!mode){var d=day();if(d.run){var e=document.getElementById('dwNow');if(e){wordRender();}}}},20000);
   var bOn=false;setInterval(function(){var o=false;try{o=!!(window.lockBreakState&&lockBreakState().on);}catch(e){}if(o!==bOn){bOn=o;if(window.curScreen==='s-word'&&!mode)wordRender();}},5000);
   wordRender();
+})();
+</script>
+<script>
+/* v161: protection setup, step by step, on the lock page. Ladder checks what it can see itself. */
+(function(){
+  function get(k,f){try{var v=JSON.parse(localStorage.getItem(k)||'');return v==null?f:v;}catch(e){return f;}}
+  function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+  var st=null,dns=null;
+  function native(){return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());}
+  function load(){if(!native())return;try{liveCall('stStatus',{}).then(function(r){st=r||null;paint();}).catch(function(){});}catch(e){}
+    try{liveCall('dnsStatus',{}).then(function(r){dns=r||null;paint();}).catch(function(){});}catch(e){}}
+  function steps(){var M=get('ladder_prot_manual',{})||{},lk=get('ladder_lock',{})||{},ok=!!(st&&st.approved),n=st?((st.apps||0)+(st.cats||0)+(st.sites||0)):0;
+    return [
+      {id:'st',auto:true,ok:ok,t:'Allow Screen Time',h:'Ladder needs this to close apps and block sites.',btn:ok?'':'<button class="cp-btn" onclick="lockStAuth();setTimeout(protLoad,1500)">ALLOW SCREEN TIME</button>'},
+      {id:'apps',auto:true,ok:n>0,t:'Choose the apps to lock',h:'TikTok, Instagram, YouTube and anything you lose time in. Leave out TikTok Studio and Meta Business Suite, so you can still post.',btn:(ok&&!n)?'<button class="cp-btn" onclick="lockStPick();setTimeout(protLoad,1500)">CHOOSE APPS</button>':''},
+      {id:'lock',auto:true,ok:!!lk.tasks,t:'Turn on the phone lock',h:'Below, switch on Phone lock. Your apps then stay closed until your checklist is done.'},
+      {id:'filter',auto:true,ok:ok,t:'Porn and Reddit sites blocked',h:'Always on once Screen Time is allowed. Works in every browser.'},
+      {id:'dns',auto:true,ok:!!(dns&&dns.enabled),t:'Switch on Ladder Family DNS',h:'This is the one that really stops porn, in every app, also on mobile data. Open Settings, General, VPN and Device Management, DNS, and choose Ladder Family DNS.'},
+      {id:'web',ok:!!M.web,t:'Limit adult websites in iPhone Settings',h:'Settings, Screen Time, Content and Privacy Restrictions (on), App Store, Media, Web and Games, Web Content, Limit Adult Websites. Under Never Allow add reddit.com.'},
+      {id:'apps2',ok:!!M.apps2,t:'Delete the apps you want gone',h:'Reddit and anything like it. A blocked website does not stop the app.'},
+      {id:'pass',ok:!!M.pass,t:'Let a friend set your Screen Time passcode',h:'Also set Installing Apps to Don\'t Allow. Without this you can undo every step in a minute. This is the real lock.'}
+    ];}
+  window.protSummary=function(){var S=steps();return {done:S.filter(function(x){return x.ok;}).length,total:S.length};};
+  window.protLoad=load;
+  window.protTick=function(id){var M=get('ladder_prot_manual',{})||{};M[id]=!M[id];put('ladder_prot_manual',M);paint();try{if(window.wordRender)wordRender();}catch(e){}};
+  function paint(){var el=document.getElementById('protCard');if(!el)return;var S=steps(),d=S.filter(function(x){return x.ok;}).length;
+    var h='<div class="lbl" style="margin-bottom:6px">Protection</div><div class="cp-why" style="margin:0 0 14px">'+d+' of '+S.length+' done. Your protection is as strong as the weakest step.'+(native()?'':' Open this in the iPhone app to check it.')+'</div>';
+    S.forEach(function(x,i){h+='<div class="pr-row'+(x.ok?' ok':'')+'"'+(x.auto?'':' onclick="protTick(\''+x.id+'\')"')+'><i>'+(x.ok?'':(i+1))+'</i><div><div class="pr-t">'+x.t+(x.auto?'':'<span>tap when done</span>')+'</div>'+(x.ok?'':'<div class="cp-why" style="margin:4px 0 0">'+x.h+'</div>'+(x.btn||''))+'</div></div>';});
+    el.innerHTML=h;}
+  var css=document.createElement('style');css.textContent='.pr-row{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid rgba(244,240,232,.08)}.pr-row>i{flex:none;width:24px;height:24px;border-radius:7px;border:1.5px solid var(--dim);font-style:normal;font-family:"IBM Plex Mono",monospace;font-size:.7rem;display:flex;align-items:center;justify-content:center;color:rgba(244,240,232,.6)}.pr-row.ok>i{background:var(--lime);border-color:var(--lime)}.pr-row>div{flex:1}.pr-t{font-family:"IBM Plex Mono",monospace;font-size:.85rem;color:var(--white)}.pr-t span{margin-left:8px;font-size:.6rem;color:rgba(244,240,232,.4);text-decoration:underline}.pr-row.ok .pr-t{color:rgba(244,240,232,.45)}.pr-row .cp-btn{margin-top:10px}';document.head.appendChild(css);
+  var pg=document.getElementById('pg-lock');if(pg&&!document.getElementById('protCard')){var c=document.createElement('div');c.id='protCard';c.className='bk-card';c.style.marginBottom='14px';pg.insertBefore(c,pg.firstChild);}
+  var o=window.openPanel;if(typeof o==='function')window.openPanel=function(id){var r=o.apply(this,arguments);if(id==='pg-lock'){paint();load();}return r;};
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(load,800);});
+  setTimeout(load,2500);
 })();
 </script>
 </body>
