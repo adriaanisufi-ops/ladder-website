@@ -4498,7 +4498,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v158</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v159</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -6533,8 +6533,8 @@ var COACH_URL='';
   function items(){
     /* v143: your goal deliverables decide the lock. Done = open, also when to dos or km are left.
        No deliverables on your goals? Then your to dos decide. */
-    /* v157: your word for today decides the lock. No word or not kept yet: closed. */
-    if(window.wordToday){var W=null;try{W=wordToday();}catch(e){}return {open:(W&&W.done)?[]:[W?W.t:'Give your word for today'],total:1};}
+    /* v159: your checklist decides the lock: morning plus deep work. */
+    if(window.ladderDay){try{return ladderDay();}catch(e){}}
     var V=jget('ladder_dlv_'+dk(),{}),open=[],total=0,nb=0;try{nb=window.workBlocks?workBlocks().n:0;}catch(e){}
     try{loadGoals().forEach(function(g){(g.actions||[]).forEach(function(a){if(!a||!a.text)return;total++;var ok=false;try{ok=isActionDone(a);}catch(e){}
       var m=String(a.text).match(/(\d+)\s*(x\s*)?(focus|block|blok|period|session|pomodoro)/i);if(!ok&&m&&nb>=+m[1])ok=true;
@@ -6546,7 +6546,7 @@ var COACH_URL='';
   function win(){try{return window.ruleWindow?ruleWindow():null;}catch(e){return null;}}
   /* v145: night lock. From your start time until your morning routine is done, the apps stay shut.
      Stricter (on, earlier) works at once. Looser (off, later) only from tomorrow. */
-  function amDone(){try{if(window.wordToday)return !!wordToday();var w=window.widgetData?widgetData():null;return !!(w&&w.amT>0&&w.am>=w.amT);}catch(e){return false;}}
+  function amDone(){try{if(window.ladderMorningDone)return ladderMorningDone();var w=window.widgetData?widgetData():null;return !!(w&&w.amT>0&&w.am>=w.amT);}catch(e){return false;}}
   function nowMin(){var d=new Date();return d.getHours()*60+d.getMinutes();}
   function nightNow(c){if(!c.night)return false;var m=nowMin(),f=(c.nfrom==null?1350:+c.nfrom);if(f>=720)return m>=f||(m<720&&!amDone());return m>=f&&m<720&&!amDone();}
   function tmrw(){var d=new Date();d.setDate(d.getDate()+1);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
@@ -6610,9 +6610,9 @@ var COACH_URL='';
     if(s.o.total===0){top='No deliverables, no scrolling.';list='<div class="lk-p">You have not written the deliverables for today yet. Write them first.</div>';}
     else if(!s.o.open.length&&s.outside){top='Your deliverables are done. Social media opens at '+s.w.fromTxt+' and closes at '+s.w.toTxt+'. Your own rule.';list='';}
     else if(!s.o.open.length){top='Nothing open right now. This is what you see while something still is.';list='';}
-    else{top='You gave your word. Keep it, then your apps open.';list=s.o.open.map(function(t){return '<div class="lk-li"><i></i><span>'+E(t)+'</span></div>';}).join('');}
+    else{top='Finish your checklist, then your apps open. '+s.o.open.length+' of '+s.o.total+' still open.';list=s.o.open.map(function(t){return '<div class="lk-li"><i></i><span>'+E(t)+'</span></div>';}).join('');}
     e.innerHTML='<div><div class="lk-k">Your apps are closed</div><div class="lk-h">LOCKED.</div><div class="lk-p" style="margin-bottom:14px">'+top+'</div>'+list+'</div>'
-      +'<div><button class="cp-btn" onclick="lockClose();goTo(\'s-word\')">GO TO MY WORD</button></div>';
+      +'<div><button class="cp-btn" onclick="lockClose();goTo(\'s-word\')">GO TO MY CHECKLIST</button></div>';
     e.classList.add('on');if(window.hap)hap('heavy');
   }
   function showThink(){
@@ -6661,7 +6661,7 @@ var COACH_URL='';
     var hint=arm==='tasks'?'<div class="cp-why" style="margin:8px 0 0;color:var(--lime)">Tap again to lock. You can only switch it off once the deliverables for today are done.</div>'
       :(arm==='stay'?'<div class="cp-why" style="margin:8px 0 0;color:var(--red)">Still locked. Finish the deliverables for today, then you can switch it off.</div>':'');
     el.innerHTML='<div class="lbl" style="margin-bottom:10px">Lock</div>'+where
-      +'<div class="lk-row"><div><div class="tl-t">Phone lock</div><div class="cp-why" style="margin:4px 0 0">Your chosen apps stay closed until you kept your word for today.'+(s.w?' After that they only open '+s.w.fromTxt+' to '+s.w.toTxt+', your social window rule.':'')+'</div>'+hint+'</div><button class="lk-sw'+(s.c.tasks?' on':'')+'" id="lkSwTasks" aria-label="Phone lock" aria-pressed="'+s.c.tasks+'" onclick="lockToggle(\'tasks\')"><i></i></button></div>'
+      +'<div class="lk-row"><div><div class="tl-t">Phone lock</div><div class="cp-why" style="margin:4px 0 0">Your chosen apps stay closed until your checklist for today is done.'+(s.w?' After that they only open '+s.w.fromTxt+' to '+s.w.toTxt+', your social window rule.':'')+'</div>'+hint+'</div><button class="lk-sw'+(s.c.tasks?' on':'')+'" id="lkSwTasks" aria-label="Phone lock" aria-pressed="'+s.c.tasks+'" onclick="lockToggle(\'tasks\')"><i></i></button></div>'
       +'<div class="lk-row"><div><div class="tl-t">Think first</div><div class="cp-why" style="margin:4px 0 0">Your AI apps stay closed until you have written your own answer. Then they open for 15 minutes.</div></div><button class="lk-sw'+(s.c.ai?' on':'')+'" id="lkSwAi" aria-label="Think first" aria-pressed="'+s.c.ai+'" onclick="lockToggle(\'ai\')"><i></i></button></div>'
       +'<div class="cp-lab">Right now</div><div class="cp-why" style="margin:0 0 6px;color:rgba(244,240,232,.85)">'+status(s)+'</div>'
       +(s.rk?'<div class="cp-why" style="margin:6px 0 10px;color:var(--lime)">Locked again by you. Your apps open when your next focus block of 30 minutes is finished.</div>':(s.c.tasks&&!s.realLocked?'<button class="cp-btn" style="margin:6px 0 10px" onclick="lockRelock()">LOCK AGAIN UNTIL MY NEXT BLOCK</button>':''))
@@ -7111,11 +7111,28 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #s-word .w-week i{flex:1;height:6px;border-radius:3px;background:rgba(244,240,232,.12)}
 #s-word .w-week i.ok{background:var(--lime)}#s-word .w-week i.no{background:var(--red)}#s-word .w-week i.open{background:rgba(244,240,232,.35)}
 #s-word .w-line{font-family:'IBM Plex Mono',monospace;font-size:.85rem;line-height:1.7;color:rgba(244,240,232,.85);font-style:italic}
+#s-word .w-in{margin-bottom:12px}
+#s-word .w-goals{display:grid;grid-template-columns:1fr 1fr;gap:10px;cursor:pointer}
+#s-word .w-goals div{border:1px solid var(--dim);border-radius:12px;padding:12px}
+#s-word .w-goals b{display:block;font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(244,240,232,.45);font-weight:400;margin-bottom:6px}
+#s-word .w-goals span{font-family:'IBM Plex Mono',monospace;font-size:.78rem;line-height:1.5;color:var(--white)}
+#s-word .w-goals span.big{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;color:var(--lime);letter-spacing:.03em}
+#s-word .w-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid rgba(244,240,232,.08);cursor:pointer}
+#s-word .w-row i{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--dim);flex:none}
+#s-word .w-row.ok i{background:var(--lime);border-color:var(--lime)}#s-word .w-row.no i{border-color:var(--red)}
+#s-word .w-row span{flex:1;font-family:'IBM Plex Mono',monospace;font-size:.9rem;color:var(--white)}
+#s-word .w-row.ok span{color:rgba(244,240,232,.45);text-decoration:line-through}
+#s-word .w-row em{font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:rgba(244,240,232,.45);text-decoration:underline}
+#s-word .w-dwn{font-family:'Bebas Neue',sans-serif;font-size:3.2rem;line-height:1;color:var(--white)}
+#s-word .w-dwn small{font-size:1.2rem;color:rgba(244,240,232,.45)}
+#s-word .w-bar{height:6px;border-radius:3px;background:rgba(244,240,232,.12);margin:10px 0 14px;overflow:hidden}
+#s-word .w-bar i{display:block;height:100%;background:var(--lime)}
 </style>
 <script>
-/* v157: one screen. Where am I going. My word today. Did I do it. What was I protecting. One line from the book. */
+/* v159: one screen. Your 4 goals, your morning, deep work that grows, the phone lock. Nothing else. */
 (function(){
   var LINES=["This book only works if you actually work it.", "The day is the day, and it doesn't need to justify itself.", "You were in the gap, watching yourself fail to close it.", "And a gap, left alone, doesn't just sit there.", "The problem was never laziness in the way people usually mean it.", "It's a standard that outpaced the structure needed to reach it.", "Moving forward doesn't look like much from the outside.", "Getting ahead sprints, burns out, and blames the world for the crash.", "\"I want to do better\" isn't a desire, it's a mood.", "It has a number, a date, a reason you could say out loud without flinching.", "The vagueness is where most people's ambition quietly dies.", "Once you've actually named it, the next move is counterintuitive: stop announcing it.", "A real desire refuses to share the room with five other equally important desires.", "Something has to sit above the rest, at least for a season.", "That's the difference between a life that drifts and a life that moves.", "You want everything, but you don't want to do everything it takes to get it.", "This is exactly where a burning desire either becomes real or quietly downgrades into a wish.", "It's proof the desire is real enough to actually cost you something.", "Cheap wants never ask anything of you, and that's precisely why they never build anything either.", "The way out isn't self-punishment, no matter how tempting that feels.", "True belief in yourself can never be built on a foundation you privately know is dishonest.", "It's total, unambiguous clarity on exactly what you refuse to become.", "Nobody is coming to deliver the blueprint retroactively, no matter how deserved that would be.", "Your response, in any given moment, is yours.", "It also never lasts, because it was never actually built to last in the first place.", "Your brain doesn't learn from one enormous promise kept a single time, however dramatic.", "Not a spike, a rhythm that holds.", "Your job on any single given day isn't to transform your entire life in one sitting.", "Your job, much more modestly, is simply to not break the streak.", "That's the entire practice, and it's enough.", "None of this ever replaces action, and it was never meant to.", "Real self-respect isn't loud, and it doesn't need to announce itself to anyone.", "Get comfortable with the uncomfortable, deliberately and on purpose.", "This is quiet work, almost by definition.", "The spark was never actually missing, not for one single day of this.", "Knowledge without action is just entertainment.", "The spark was always yours to begin with."];
+  var MORNING=[['bed','Bed made'],['water','Half a liter of water'],['teeth','Teeth brushed']];
   function pad(n){return ('0'+n).slice(-2);}
   function key(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
   function back(n){var d=new Date();d.setDate(d.getDate()-n);return key(d);}
@@ -7124,50 +7141,95 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   function E(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function val(id){var e=document.getElementById(id);return e?String(e.value||'').trim():'';}
   function buzz(k){try{if(window.hap)hap(k);}catch(e){}}
-  /* the old first task popup belongs to the old day screen */
-  try{if(!localStorage.getItem('ladder_first_done'))localStorage.setItem('ladder_first_done','1');}catch(e){}
-  window.wordToday=function(){return get('ladder_word_'+key(),null);};
+  /* the old setup, tour and first task belong to the old screens */
+  try{['ladder_first_done','ladder_onb_v3','ladder_tour_v2'].forEach(function(k){if(!localStorage.getItem(k))localStorage.setItem(k,'1');});}catch(e){}
+  function hm(m){return pad(Math.floor(m/60))+':'+pad(m%60);}
+  function wake(){return +get('ladder_wake',540);}
+  function day(k){return get('ladder_check_'+(k||key()),{})||{};}
+  function setDay(d){put('ladder_check_'+key(),d);}
+  /* deep work: minutes of a day, counting a timer that runs */
+  function dwMin(k){var d=day(k),m=+d.dw||0;if(d.run)m+=Math.max(0,(Date.now()-d.run)/60000);return Math.floor(m);}
+  /* the target grows 15 minutes after every week where you hit it on 5 of 7 days. Starts at 60, at most 240. */
+  function target(){var start=get('ladder_dw_start',null);if(!start){start=key();put('ladder_dw_start',start);}
+    var t=60,d0=new Date(start+'T12:00:00'),now=new Date();now.setHours(12,0,0,0);
+    var weeks=Math.floor((now-d0)/864e5/7);
+    for(var w=0;w<weeks;w++){var hit=0;for(var i=0;i<7;i++){var d=new Date(d0);d.setDate(d.getDate()+w*7+i);if(dwMin(key(d))>=t)hit++;}if(hit>=5)t=Math.min(240,t+15);}
+    return t;}
+  function upOk(d){return !!d.up;}
+  function items(){var d=day(),t=target(),L=[];
+    L.push({id:'up',t:'Up at '+hm(wake()),ok:!!d.up});
+    MORNING.forEach(function(x){L.push({id:x[0],t:x[1],ok:!!d[x[0]]});});
+    L.push({id:'dw',t:'Deep work '+t+' min',ok:dwMin()>=t});
+    return L;}
+  window.ladderDay=function(){var L=items();return {open:L.filter(function(x){return !x.ok;}).map(function(x){return x.t;}),total:L.length};};
+  window.ladderMorningDone=function(){var d=day();return !!(d.up&&d.bed&&d.water&&d.teeth);};
+  /* no porn: clean days since your last reset */
+  function clean(){var s=get('ladder_np_start',null);if(!s){s=key();put('ladder_np_start',s);}return Math.max(0,Math.round((new Date(key()+'T12:00:00')-new Date(s+'T12:00:00'))/864e5));}
+  function goals(){return get('ladder_goals4',{money:'',house:'',girl:''})||{};}
   var mode='',msg='';
   function line(){var d=new Date(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return LINES[(n+d.getFullYear())%LINES.length];}
   window.wordRender=function(){
     var el=document.getElementById('wordBox');if(!el)return;
-    var dir=get('ladder_dir','')||'',w=wordToday(),y=get('ladder_word_'+back(1),null),h='';
-    h+='<div class="w-lab" style="margin-top:0">Where am I going</div>';
-    if(!dir||mode==='dir')h+='<textarea id="wDir" class="li w-ta" placeholder="One sentence.">'+E(dir)+'</textarea><button class="cp-btn" onclick="wordDir()">SAVE</button>';
-    else h+='<div class="w-dir" onclick="wordMode(\'dir\')">'+E(dir)+'</div>';
-    h+='<div class="w-lab">My word today</div>';
-    if(!w){var pre=(y&&y.ans==='no'&&y.next)?y.next:'';
-      h+=(pre?'<div class="cp-why">Yesterday you made it smaller. Start here.</div>':'<div class="cp-why">One thing, small enough to finish. Your apps stay closed until it is done.</div>')
-        +'<textarea id="wWord" class="li w-ta" placeholder="3 companies called">'+E(pre)+'</textarea><button class="cp-btn" onclick="wordGive()">I GIVE MY WORD</button>';}
+    var d=day(),G=goals(),t=target(),m=dwMin(),h='',nowM=new Date().getHours()*60+new Date().getMinutes();
+    /* goals */
+    h+='<div class="w-lab" style="margin-top:0">My goals</div>';
+    if(mode==='goals'){
+      h+='<div class="cp-why">Money</div><input id="gMoney" class="li w-in" value="'+E(G.money)+'" placeholder="10.000 euro on my account">'
+       +'<div class="cp-why">Own place</div><input id="gHouse" class="li w-in" value="'+E(G.house)+'" placeholder="My own apartment">'
+       +'<div class="cp-why">A girl</div><input id="gGirl" class="li w-in" value="'+E(G.girl)+'" placeholder="What you do for it every week">'
+       +'<button class="cp-btn" onclick="ladGoals()">SAVE</button><button class="cp-btn ghost" onclick="wordMode(\'\')">BACK</button>';
+    }else{
+      h+='<div class="w-goals" onclick="wordMode(\'goals\')">'
+       +'<div><b>Money</b><span>'+E(G.money||'Tap to write')+'</span></div>'
+       +'<div><b>Own place</b><span>'+E(G.house||'Tap to write')+'</span></div>'
+       +'<div><b>No porn</b><span class="big">'+clean()+' '+(clean()===1?'day':'days')+' clean</span></div>'
+       +'<div><b>A girl</b><span>'+E(G.girl||'Tap to write')+'</span></div></div>';
+    }
+    /* morning */
+    var late=nowM>wake()+30;
+    h+='<div class="w-lab">Morning</div>';
+    if(mode==='wake')h+='<div class="cp-why">What time do you get up? Earlier works at once, later from tomorrow.</div><input id="wWake" type="time" class="li w-in" value="'+hm(get('ladder_wake_next',null)?get('ladder_wake_next',null).m:wake())+'"><button class="cp-btn" onclick="ladWake()">SAVE</button><button class="cp-btn ghost" onclick="wordMode(\'\')">BACK</button>';
     else{
-      h+='<div class="w-word'+(w.done?' ok':(w.ans==='no'?' no':''))+'">'+E(w.t)+'</div>';
-      h+='<div class="w-lab">Tonight: did I do it?</div>';
-      if(w.done)h+='<div class="w-yes">YES. YOU KEPT YOUR WORD.</div>'+(w.proof?'<div class="cp-why">Proof: '+E(w.proof)+'</div>':'')+'<div class="cp-why">Your apps are open.</div>';
-      else if(w.ans==='no')h+='<div class="w-noh">NO.</div><div class="cp-why">I was protecting: '+E(w.prot)+'</div><div class="cp-why">Tomorrow, smaller: '+E(w.next)+'</div><div class="cp-why">Your apps stay closed today. Tomorrow is a new word.</div>';
-      else if(mode==='yes')h+='<div class="cp-why">What can you show? The list, the page, the message you sent.</div><textarea id="wProof" class="li w-ta"></textarea><button class="cp-btn" onclick="wordYes()">YES, I DID IT</button><button class="cp-btn ghost" onclick="wordMode(\'\')">BACK</button>';
-      else if(mode==='no')h+='<div class="cp-why">What was I protecting? One line.</div><textarea id="wProt" class="li w-ta" placeholder="My comfort, my image, my mood"></textarea><div class="cp-why">Tomorrow\'s smaller version</div><textarea id="wNext" class="li w-ta"></textarea><button class="cp-btn" onclick="wordNo()">CLOSE THE DAY</button><button class="cp-btn ghost" onclick="wordMode(\'\')">BACK</button>';
-      else h+='<button class="cp-btn" onclick="wordMode(\'yes\')">YES</button><button class="cp-btn ghost" onclick="wordMode(\'no\')">NO</button>';
+      h+='<div class="w-row'+(d.up?' ok':(d.upMiss||late?' no':''))+'" onclick="ladTick(\'up\')"><i></i><span>Up at '+hm(wake())+'</span><em onclick="event.stopPropagation();wordMode(\'wake\')">change</em></div>';
+      if(!d.up&&late)h+='<div class="cp-why" style="color:var(--red)">Missed. You can tick it until '+hm(wake()+30)+'. Tomorrow again.</div>';
+      MORNING.forEach(function(x){h+='<div class="w-row'+(d[x[0]]?' ok':'')+'" onclick="ladTick(\''+x[0]+'\')"><i></i><span>'+x[1]+'</span></div>';});
     }
-    /* v158: 3 breaks of 5 minutes a day while your word is still open */
-    var b=null;try{b=window.lockBreakState?lockBreakState():null;}catch(e){}
-    if(b&&b.lock&&!(w&&w.done)){
-      if(b.on){var d=new Date(b.until);h+='<div class="w-lab">Break</div><div class="cp-why" style="color:var(--lime)">Phone open until '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'. Then it locks again by itself.</div><button class="cp-btn ghost" onclick="lockBreakEnd();setTimeout(wordRender,300)">BACK TO WORK NOW</button>';}
-      else h+='<div class="w-lab">Break</div><button class="cp-btn ghost"'+(b.left?'':' style="opacity:.4"')+' onclick="lockBreak();setTimeout(wordRender,300)">'+(b.left?'OPEN PHONE 5 MIN ('+b.left+' OF 3 LEFT)':'NO BREAKS LEFT TODAY')+'</button>';
-    }
+    /* deep work */
+    h+='<div class="w-lab">Deep work</div>';
+    h+='<div class="w-dw"><div class="w-dwn" id="dwNow">'+m+'<small> / '+t+' min</small></div><div class="w-bar"><i style="width:'+Math.min(100,Math.round(m/t*100))+'%"></i></div></div>';
+    h+=d.run?'<button class="cp-btn ghost" onclick="ladDw(false)">STOP THE CLOCK</button>':'<button class="cp-btn" onclick="ladDw(true)">'+(m>0?'GO ON':'START DEEP WORK')+'</button>';
+    h+='<div class="cp-why">Your target grows 15 minutes every week you hit it on 5 of 7 days. Up to 4 hours.</div>';
+    /* lock state */
+    var st=window.ladderDay(),b=null;try{b=window.lockBreakState?lockBreakState():null;}catch(e){}
+    h+='<div class="w-lab">Phone</div>';
+    if(!st.open.length)h+='<div class="w-yes">ALL DONE. YOUR APPS ARE OPEN.</div>';
+    else{h+='<div class="cp-why">Your apps stay closed until all '+st.total+' are done. Still open: '+E(st.open.join(', '))+'.</div>';
+      if(b&&b.lock){if(b.on){var u=new Date(b.until);h+='<div class="cp-why" style="color:var(--lime)">Break. Phone open until '+pad(u.getHours())+':'+pad(u.getMinutes())+'.</div><button class="cp-btn ghost" onclick="lockBreakEnd();setTimeout(wordRender,300)">BACK TO WORK NOW</button>';}
+        else h+='<button class="cp-btn ghost"'+(b.left?'':' style="opacity:.4"')+' onclick="lockBreak();setTimeout(wordRender,300)">'+(b.left?'OPEN PHONE 5 MIN ('+b.left+' OF 3 LEFT)':'NO BREAKS LEFT TODAY')+'</button>';}}
     if(msg)h+='<div class="cp-why" style="color:var(--red)">'+E(msg)+'</div>';
-    h+='<div class="w-week" aria-label="Last 7 days">'+[6,5,4,3,2,1,0].map(function(i){var x=get('ladder_word_'+back(i),null);return '<i class="'+(x?(x.done?'ok':(x.ans==='no'?'no':'open')):'')+'"></i>';}).join('')+'</div>';
+    /* last 7 days */
+    h+='<div class="w-week" aria-label="Last 7 days">'+[6,5,4,3,2,1,0].map(function(i){var k=back(i),x=get('ladder_check_'+k,null);if(!x)return '<i></i>';var all=x.up&&x.bed&&x.water&&x.teeth&&dwMin(k)>=(x.tgt||t);return '<i class="'+(all?'ok':(i>0?'no':'open'))+'"></i>';}).join('')+'</div>';
+    /* porn reset, small, at the bottom */
+    h+=mode==='np'?'<div class="cp-why">Be honest. Did you watch porn?</div><button class="cp-btn ghost" style="border-color:var(--red);color:var(--red)" onclick="ladNp()">YES. START AGAIN FROM 0</button><button class="cp-btn ghost" onclick="wordMode(\'\')">NO, BACK</button>'
+      :'<div class="cp-why" style="margin-top:14px;text-align:right"><span style="text-decoration:underline;cursor:pointer" onclick="wordMode(\'np\')">I slipped</span></div>';
     h+='<div class="w-lab">From your book</div><div class="w-line">'+E(line())+'</div>';
     el.innerHTML=h;
   };
-  window.wordMode=function(m){mode=m;msg='';wordRender();};
-  window.wordDir=function(){var v=val('wDir');if(v.length<3){msg='Write one sentence.';wordRender();return;}put('ladder_dir',v);mode='';msg='';buzz('medium');wordRender();};
-  window.wordGive=function(){var v=val('wWord');if(v.length<3){msg='Write what you give your word on.';wordRender();return;}if(wordToday())return;put('ladder_word_'+key(),{t:v,at:Date.now(),done:false,ans:''});mode='';msg='';buzz('heavy');wordRender();};
-  window.wordYes=function(){var w=wordToday();if(!w||w.ans)return;var p=val('wProof');if(p.length<3){msg='Say what you can show.';wordRender();return;}w.done=true;w.ans='yes';w.proof=p;w.doneAt=Date.now();put('ladder_word_'+key(),w);mode='';msg='';buzz('success');wordRender();};
-  window.wordNo=function(){var w=wordToday();if(!w||w.ans)return;var a=val('wProt'),b=val('wNext');if(a.length<2||b.length<3){msg='Both lines. What you protected, and tomorrow smaller.';wordRender();return;}w.ans='no';w.prot=a;w.next=b;w.noAt=Date.now();put('ladder_word_'+key(),w);mode='';msg='';buzz('medium');wordRender();};
+  window.wordMode=function(x){mode=x;msg='';wordRender();};
+  window.ladTick=function(id){var d=day(),nowM=new Date().getHours()*60+new Date().getMinutes();
+    if(id==='up'){if(d.up)return;if(nowM>wake()+30){msg='Too late for today. Up at '+hm(wake())+' tomorrow.';wordRender();return;}}
+    else if(d[id]){d[id]=false;setDay(d);wordRender();return;}
+    d[id]=true;d.tgt=target();setDay(d);msg='';buzz('light');wordRender();};
+  window.ladDw=function(on){var d=day();if(on&&!d.run){d.run=Date.now();}else if(!on&&d.run){d.dw=(+d.dw||0)+(Date.now()-d.run)/60000;d.run=0;}d.tgt=target();setDay(d);buzz('medium');wordRender();};
+  window.ladGoals=function(){put('ladder_goals4',{money:val('gMoney'),house:val('gHouse'),girl:val('gGirl')});mode='';buzz('medium');wordRender();};
+  /* earlier wake time: at once. Later: from tomorrow, so you can not move it to escape today */
+  window.ladWake=function(){var v=val('wWake'),p=v.match(/^(\d{1,2}):(\d{2})$/);if(!p)return;var m=(+p[1])*60+(+p[2]);if(m<=wake()){put('ladder_wake',m);put('ladder_wake_next',null);}else put('ladder_wake_next',{m:m,at:back(-1)});mode='';wordRender();};
+  (function(){var n=get('ladder_wake_next',null);if(n&&n.at<=key()){put('ladder_wake',n.m);put('ladder_wake_next',null);}})();
+  window.ladNp=function(){put('ladder_np_start',key());mode='';buzz('heavy');wordRender();};
   window.wordLock=function(){try{openPanel('pg-lock');}catch(e){}};
   var g=window.goTo;window.goTo=function(id){if(id==='s-morning'||id==='s-goals'||id==='s-mirror'||id==='s-ladder')id='s-word';var r=g.apply(this,[id]);if(id==='s-word')wordRender();return r;};
-  var day=key();setInterval(function(){if(key()!==day){day=key();mode='';if(window.curScreen==='s-word')wordRender();}},60000);
-  var bOn=false;setInterval(function(){var o=false;try{o=!!(window.lockBreakState&&lockBreakState().on);}catch(e){}if(o!==bOn){bOn=o;if(window.curScreen==='s-word')wordRender();}},5000);
+  var dk0=key();setInterval(function(){if(key()!==dk0){dk0=key();mode='';}if(window.curScreen==='s-word'&&!mode){var d=day();if(d.run){var e=document.getElementById('dwNow');if(e){wordRender();}}}},20000);
+  var bOn=false;setInterval(function(){var o=false;try{o=!!(window.lockBreakState&&lockBreakState().on);}catch(e){}if(o!==bOn){bOn=o;if(window.curScreen==='s-word'&&!mode)wordRender();}},5000);
   wordRender();
 })();
 </script>
