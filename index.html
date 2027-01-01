@@ -4498,7 +4498,7 @@ function freshPaint(){
   var b=document.getElementById('freshBox');if(!b)return;var has=!!localStorage.getItem('lfresh_backup');var at='';
   try{if(has)at=new Date(JSON.parse(localStorage.getItem('lfresh_backup')).at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}catch(e){}
   b.innerHTML='<div class="lbl" style="margin-bottom:8px">Start fresh</div><div style="font-family:\'IBM Plex Sans\',sans-serif;font-size:.85rem;color:#999;line-height:1.5;margin-bottom:10px">Empty goals, floor, rules, history and debt, like a new start. Everything is saved first and comes back with one tap. Your vault videos stay.</div>'
-    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v161</div>'
+    +'<button class="bg" style="border-color:'+(freshArm==='go'?'var(--red)':'')+';color:'+(freshArm==='go'?'var(--red)':'')+'" onclick="freshStart()">'+(freshArm==='go'?'Tap again to start fresh':'Start fresh')+'</button>'+'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.7rem;color:#555;margin-top:14px">LADDER v162</div>'
     +(has?'<button class="bg" style="margin-left:8px" onclick="freshRestore()">'+(freshArm==='back'?'Tap again to bring it back':'Bring back my data from '+at)+'</button>':'');
 }
 function freshStart(){
@@ -7129,10 +7129,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #s-word .w-bar i{display:block;height:100%;background:var(--lime)}
 </style>
 <script>
-/* v159: one screen. Your 4 goals, your morning, deep work that grows, the phone lock. Nothing else. */
+/* v162: one calm screen. Your own goals, a morning and an evening list, deep work with a big live clock, the phone lock. */
 (function(){
-  var LINES=["This book only works if you actually work it.", "The day is the day, and it doesn't need to justify itself.", "You were in the gap, watching yourself fail to close it.", "And a gap, left alone, doesn't just sit there.", "The problem was never laziness in the way people usually mean it.", "It's a standard that outpaced the structure needed to reach it.", "Moving forward doesn't look like much from the outside.", "Getting ahead sprints, burns out, and blames the world for the crash.", "\"I want to do better\" isn't a desire, it's a mood.", "It has a number, a date, a reason you could say out loud without flinching.", "The vagueness is where most people's ambition quietly dies.", "Once you've actually named it, the next move is counterintuitive: stop announcing it.", "A real desire refuses to share the room with five other equally important desires.", "Something has to sit above the rest, at least for a season.", "That's the difference between a life that drifts and a life that moves.", "You want everything, but you don't want to do everything it takes to get it.", "This is exactly where a burning desire either becomes real or quietly downgrades into a wish.", "It's proof the desire is real enough to actually cost you something.", "Cheap wants never ask anything of you, and that's precisely why they never build anything either.", "The way out isn't self-punishment, no matter how tempting that feels.", "True belief in yourself can never be built on a foundation you privately know is dishonest.", "It's total, unambiguous clarity on exactly what you refuse to become.", "Nobody is coming to deliver the blueprint retroactively, no matter how deserved that would be.", "Your response, in any given moment, is yours.", "It also never lasts, because it was never actually built to last in the first place.", "Your brain doesn't learn from one enormous promise kept a single time, however dramatic.", "Not a spike, a rhythm that holds.", "Your job on any single given day isn't to transform your entire life in one sitting.", "Your job, much more modestly, is simply to not break the streak.", "That's the entire practice, and it's enough.", "None of this ever replaces action, and it was never meant to.", "Real self-respect isn't loud, and it doesn't need to announce itself to anyone.", "Get comfortable with the uncomfortable, deliberately and on purpose.", "This is quiet work, almost by definition.", "The spark was never actually missing, not for one single day of this.", "Knowledge without action is just entertainment.", "The spark was always yours to begin with."];
-  var MORNING=[['bed','Bed made'],['water','Half a liter of water'],['teeth','Teeth brushed']];
+  var LINES=["Small promises, kept every day, become who you are.","Nobody is coming. That is good news: it means it is up to you.","Do the next thing. Then the next one.","Comfort is the slowest way to lose.","You don't need motivation. You need a start.","The work doesn't care how you feel. Start anyway.","Be the person who does it, not the one who plans it.","One focused hour beats a busy day.","Discipline is choosing what you want most over what you want now.","Your phone will still be there. This hour won't.","Win the morning, then win the next hour.","The gap closes one action at a time.","Hard now, easy later. Easy now, hard later.","Show up on the days you don't feel like it. Those count double.","Quiet work, loud results.","You are what you repeat.","Don't break the chain.","Proof beats promises.","Less thinking, more doing.","If it matters, it goes first.","A clear no to one thing is a yes to your goal.","Tired is a feeling. Done is a fact.","Start before you are ready.","The best time was earlier. The next best time is now.","Keep the promise you made to yourself this morning.","Focus is a muscle. Train it today.","Every clean day is a vote for the man you want to be.","Make it simple. Make it daily.","Nobody remembers the excuses.","Finish what you started. Then rest.","The urge passes. The regret stays. Let it pass.","You can do hard things. You did one yesterday.","Be patient with the results, not with the effort.","Walk, water, work.","Your future self is watching. Give him something.","Done is better than perfect.","Protect your attention like it is money. It is.","Earn the evening.","Keep going. This is what it feels like to grow.","One more block. Then you can be proud."];
   function pad(n){return ('0'+n).slice(-2);}
   function key(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
   function back(n){var d=new Date();d.setDate(d.getDate()-n);return key(d);}
@@ -7141,96 +7140,113 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   function E(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function val(id){var e=document.getElementById(id);return e?String(e.value||'').trim():'';}
   function buzz(k){try{if(window.hap)hap(k);}catch(e){}}
-  /* the old setup, tour and first task belong to the old screens */
   try{['ladder_first_done','ladder_onb_v3','ladder_tour_v2'].forEach(function(k){if(!localStorage.getItem(k))localStorage.setItem(k,'1');});}catch(e){}
   function hm(m){return pad(Math.floor(m/60))+':'+pad(m%60);}
   function wake(){return +get('ladder_wake',540);}
+  (function(){var n=get('ladder_wake_next',null);if(n&&n.at<=key()){put('ladder_wake',n.m);put('ladder_wake_next',null);}})();
   function day(k){return get('ladder_check_'+(k||key()),{})||{};}
   function setDay(d){put('ladder_check_'+key(),d);}
-  /* deep work: minutes of a day, counting a timer that runs */
-  function dwMin(k){var d=day(k),m=+d.dw||0;if(d.run)m+=Math.max(0,(Date.now()-d.run)/60000);return Math.floor(m);}
-  /* the target grows 15 minutes after every week where you hit it on 5 of 7 days. Starts at 60, at most 240. */
+  function listAM(){return get('ladder_list_am',['Bed made','Half a liter of water','Teeth brushed']);}
+  function listPM(){return get('ladder_list_pm',['Phone away','Teeth brushed','First task for tomorrow written']);}
+  /* goals: yours to name. A goal is a line of text, or a streak of clean days. */
+  function goals(){var g=get('ladder_goals_v2',null);if(g)return g;var o=get('ladder_goals4',{})||{};
+    g=[{name:'Money',text:o.money||'',type:'text'},{name:'Own place',text:o.house||'',type:'text'},{name:'No porn',text:'',type:'streak',start:get('ladder_np_start',key()),rec:0},{name:'A girl',text:o.girl||'',type:'text'}];put('ladder_goals_v2',g);return g;}
+  function streak(g){return Math.max(0,Math.round((new Date(key()+'T12:00:00')-new Date((g.start||key())+'T12:00:00'))/864e5));}
+  /* deep work */
+  function dwMs(k){var d=day(k),m=(+d.dw||0)*60000;if(d.run)m+=Math.max(0,Date.now()-d.run);return m;}
+  function dwMin(k){return Math.floor(dwMs(k)/60000);}
   function target(){var start=get('ladder_dw_start',null);if(!start){start=key();put('ladder_dw_start',start);}
-    var t=60,d0=new Date(start+'T12:00:00'),now=new Date();now.setHours(12,0,0,0);
-    var weeks=Math.floor((now-d0)/864e5/7);
-    for(var w=0;w<weeks;w++){var hit=0;for(var i=0;i<7;i++){var d=new Date(d0);d.setDate(d.getDate()+w*7+i);if(dwMin(key(d))>=t)hit++;}if(hit>=5)t=Math.min(240,t+15);}
-    return t;}
-  function upOk(d){return !!d.up;}
-  function items(){var d=day(),t=target(),L=[];
-    L.push({id:'up',t:'Up at '+hm(wake()),ok:!!d.up});
-    MORNING.forEach(function(x){L.push({id:x[0],t:x[1],ok:!!d[x[0]]});});
-    L.push({id:'dw',t:'Deep work '+t+' min',ok:dwMin()>=t});
-    return L;}
+    var t=60,d0=new Date(start+'T12:00:00'),now=new Date();now.setHours(12,0,0,0);var weeks=Math.floor((now-d0)/864e5/7);
+    for(var w=0;w<weeks;w++){var hit=0;for(var i=0;i<7;i++){var d=new Date(d0);d.setDate(d.getDate()+w*7+i);if(dwMin(key(d))>=t)hit++;}if(hit>=5)t=Math.min(240,t+15);}return t;}
+  function clock(ms){var s=Math.floor(ms/1000);return pad(Math.floor(s/3600))+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60);}
+  function dwRun(){return !!day().run;}
+  function amOk(d){if(!d.up)return false;var L=listAM();for(var i=0;i<L.length;i++)if(!d['a'+i])return false;return true;}
+  function items(){var d=day(),t=target(),L=[{t:'Up at '+hm(wake()),ok:!!d.up}];listAM().forEach(function(x,i){L.push({t:x,ok:!!d['a'+i]});});L.push({t:'Deep work '+t+' min',ok:dwMin()>=t});return L;}
   window.ladderDay=function(){var L=items();return {open:L.filter(function(x){return !x.ok;}).map(function(x){return x.t;}),total:L.length};};
-  window.ladderMorningDone=function(){var d=day();return !!(d.up&&d.bed&&d.water&&d.teeth);};
-  /* no porn: clean days since your last reset */
-  function clean(){var s=get('ladder_np_start',null);if(!s){s=key();put('ladder_np_start',s);}return Math.max(0,Math.round((new Date(key()+'T12:00:00')-new Date(s+'T12:00:00'))/864e5));}
-  function goals(){return get('ladder_goals4',{money:'',house:'',girl:''})||{};}
+  window.ladderMorningDone=function(){return amOk(day());};
+  /* the phone: deep work closes everything except your allowed apps, and shows on the lock screen */
+  var oRun=window.workRunning,oInfo=window.workInfo;
+  window.workRunning=function(){if(dwRun())return true;try{return oRun?oRun():false;}catch(e){return false;}};
+  window.workInfo=function(){if(dwRun()){var d=day(),el=dwMs(),left=Math.max(60000,target()*60000-el);return {id:'dw',title:'Deep work',start:Date.now()-el,deadline:Date.now()+left,screen:'s-word'};}try{return oInfo?oInfo():null;}catch(e){return null;}};
   var mode='',msg='';
-  function line(){var d=new Date(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return LINES[(n+d.getFullYear())%LINES.length];}
+  function line(){var d=new Date(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return LINES[(n*7+d.getFullYear())%LINES.length];}
+  function row(on,label,click,extra,cls){return '<div class="v-row'+(on?' ok':'')+(cls||'')+'" onclick="'+click+'"><i></i><span>'+E(label)+'</span>'+(extra||'')+'</div>';}
   window.wordRender=function(){
     var el=document.getElementById('wordBox');if(!el)return;
-    var d=day(),G=goals(),t=target(),m=dwMin(),h='',nowM=new Date().getHours()*60+new Date().getMinutes();
+    var d=day(),G=goals(),t=target(),m=dwMin(),h='',now=new Date(),nowM=now.getHours()*60+now.getMinutes();
+    var DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+    h+='<div class="v-top"><div class="v-brand">LADDER</div><div class="v-date">'+DAYS[now.getDay()]+', '+now.getDate()+' '+MON[now.getMonth()]+'</div></div>';
     /* goals */
-    h+='<div class="w-lab" style="margin-top:0">My goals</div>';
+    h+='<div class="v-sec"><div class="v-lab">Goals<em onclick="wordMode(\'goals\')">edit</em></div>';
     if(mode==='goals'){
-      h+='<div class="cp-why">Money</div><input id="gMoney" class="li w-in" value="'+E(G.money)+'" placeholder="10.000 euro on my account">'
-       +'<div class="cp-why">Own place</div><input id="gHouse" class="li w-in" value="'+E(G.house)+'" placeholder="My own apartment">'
-       +'<div class="cp-why">A girl</div><input id="gGirl" class="li w-in" value="'+E(G.girl)+'" placeholder="What you do for it every week">'
-       +'<button class="cp-btn" onclick="ladGoals()">SAVE</button><button class="cp-btn ghost" onclick="wordMode(\'\')">BACK</button>';
+      G.forEach(function(g,i){h+='<div class="v-edit"><input id="gN'+i+'" class="v-in" value="'+E(g.name)+'" placeholder="Goal name"><input id="gT'+i+'" class="v-in sm" value="'+E(g.text)+'" placeholder="'+(g.type==='streak'?'Counts clean days by itself':'What it means for you')+'"><label class="v-chk"><input type="checkbox" id="gS'+i+'"'+(g.type==='streak'?' checked':'')+'> count days</label></div>';});
+      if(G.length<4)h+='<button class="v-btn ghost" onclick="ladGoalAdd()">ADD A GOAL</button>';
+      h+='<button class="v-btn" onclick="ladGoals()">SAVE</button><button class="v-btn ghost" onclick="wordMode(\'\')">CANCEL</button>';
     }else{
-      h+='<div class="w-goals" onclick="wordMode(\'goals\')">'
-       +'<div><b>Money</b><span>'+E(G.money||'Tap to write')+'</span></div>'
-       +'<div><b>Own place</b><span>'+E(G.house||'Tap to write')+'</span></div>'
-       +'<div><b>No porn</b><span class="big">'+clean()+' '+(clean()===1?'day':'days')+' clean</span></div>'
-       +'<div><b>A girl</b><span>'+E(G.girl||'Tap to write')+'</span></div></div>';
+      h+='<div class="v-goals">'+G.map(function(g){if(!g.name)return '';var b=g.type==='streak'?'<div class="v-num">'+streak(g)+'<small> days</small></div>'+(g.rec?'<div class="v-sub">Record '+g.rec+'</div>':''):'<div class="v-txt">'+E(g.text||'Tap edit to write')+'</div>';return '<div class="v-goal"><div class="v-gn">'+E(g.name)+'</div>'+b+'</div>';}).join('')+'</div>';
     }
+    h+='</div>';
+    /* deep work */
+    h+='<div class="v-sec"><div class="v-lab">Deep work</div><div class="v-dw"><div class="v-big" id="dwBig">'+clock(dwMs())+'</div><div class="v-sub">'+m+' of '+t+' minutes today</div><div class="v-bar"><i style="width:'+Math.min(100,Math.round(m/t*100))+'%"></i></div>'
+      +(d.run?'<button class="v-btn ghost" onclick="ladDw(false)">STOP</button>':'<button class="v-btn" onclick="ladDw(true)">'+(m>0?'CONTINUE':'START')+'</button>')+'</div></div>';
     /* morning */
     var late=nowM>wake()+30;
-    h+='<div class="w-lab">Morning</div>';
-    if(mode==='wake')h+='<div class="cp-why">What time do you get up? Earlier works at once, later from tomorrow.</div><input id="wWake" type="time" class="li w-in" value="'+hm(get('ladder_wake_next',null)?get('ladder_wake_next',null).m:wake())+'"><button class="cp-btn" onclick="ladWake()">SAVE</button><button class="cp-btn ghost" onclick="wordMode(\'\')">BACK</button>';
-    else{
-      h+='<div class="w-row'+(d.up?' ok':(d.upMiss||late?' no':''))+'" onclick="ladTick(\'up\')"><i></i><span>Up at '+hm(wake())+'</span><em onclick="event.stopPropagation();wordMode(\'wake\')">change</em></div>';
-      if(!d.up&&late)h+='<div class="cp-why" style="color:var(--red)">Missed. You can tick it until '+hm(wake()+30)+'. Tomorrow again.</div>';
-      MORNING.forEach(function(x){h+='<div class="w-row'+(d[x[0]]?' ok':'')+'" onclick="ladTick(\''+x[0]+'\')"><i></i><span>'+x[1]+'</span></div>';});
-    }
-    /* deep work */
-    h+='<div class="w-lab">Deep work</div>';
-    h+='<div class="w-dw"><div class="w-dwn" id="dwNow">'+m+'<small> / '+t+' min</small></div><div class="w-bar"><i style="width:'+Math.min(100,Math.round(m/t*100))+'%"></i></div></div>';
-    h+=d.run?'<button class="cp-btn ghost" onclick="ladDw(false)">STOP THE CLOCK</button>':'<button class="cp-btn" onclick="ladDw(true)">'+(m>0?'GO ON':'START DEEP WORK')+'</button>';
-    h+='<div class="cp-why">Your target grows 15 minutes every week you hit it on 5 of 7 days. Up to 4 hours.</div>';
-    /* lock state */
+    h+='<div class="v-sec"><div class="v-lab">Morning<em onclick="wordMode(\'am\')">edit</em></div>';
+    if(mode==='wake')h+='<div class="v-note">What time do you get up? Earlier counts at once, later from tomorrow.</div><input id="wWake" type="time" class="v-in" value="'+hm(wake())+'"><button class="v-btn" onclick="ladWake()">SAVE</button><button class="v-btn ghost" onclick="wordMode(\'\')">CANCEL</button>';
+    else if(mode==='am')h+='<div class="v-note">One item per line. Getting up on time always stays first.</div><textarea id="lAm" class="v-in v-ta">'+E(listAM().join('\n'))+'</textarea><button class="v-btn" onclick="ladList(\'am\')">SAVE</button><button class="v-btn ghost" onclick="wordMode(\'\')">CANCEL</button>';
+    else{h+=row(d.up,'Up at '+hm(wake()),"ladTick('up')",'<em onclick="event.stopPropagation();wordMode(\'wake\')">time</em>',(!d.up&&late)?' no':'');
+      if(!d.up&&late)h+='<div class="v-note red">Missed for today. Tomorrow again.</div>';
+      listAM().forEach(function(x,i){h+=row(d['a'+i],x,"ladTick('a"+i+"')");});}
+    h+='</div>';
+    /* phone */
     var st=window.ladderDay(),b=null;try{b=window.lockBreakState?lockBreakState():null;}catch(e){}
-    h+='<div class="w-lab">Phone</div>';
-    if(!st.open.length)h+='<div class="w-yes">ALL DONE. YOUR APPS ARE OPEN.</div>';
-    else{h+='<div class="cp-why">Your apps stay closed until all '+st.total+' are done. Still open: '+E(st.open.join(', '))+'.</div>';
-      if(b&&b.lock){if(b.on){var u=new Date(b.until);h+='<div class="cp-why" style="color:var(--lime)">Break. Phone open until '+pad(u.getHours())+':'+pad(u.getMinutes())+'.</div><button class="cp-btn ghost" onclick="lockBreakEnd();setTimeout(wordRender,300)">BACK TO WORK NOW</button>';}
-        else h+='<button class="cp-btn ghost"'+(b.left?'':' style="opacity:.4"')+' onclick="lockBreak();setTimeout(wordRender,300)">'+(b.left?'OPEN PHONE 5 MIN ('+b.left+' OF 3 LEFT)':'NO BREAKS LEFT TODAY')+'</button>';}}
-    if(msg)h+='<div class="cp-why" style="color:var(--red)">'+E(msg)+'</div>';
-    /* last 7 days */
-    h+='<div class="w-week" aria-label="Last 7 days">'+[6,5,4,3,2,1,0].map(function(i){var k=back(i),x=get('ladder_check_'+k,null);if(!x)return '<i></i>';var all=x.up&&x.bed&&x.water&&x.teeth&&dwMin(k)>=(x.tgt||t);return '<i class="'+(all?'ok':(i>0?'no':'open'))+'"></i>';}).join('')+'</div>';
-    /* porn reset, small, at the bottom */
-    h+=mode==='np'?'<div class="cp-why">Be honest. Did you watch porn?</div><button class="cp-btn ghost" style="border-color:var(--red);color:var(--red)" onclick="ladNp()">YES. START AGAIN FROM 0</button><button class="cp-btn ghost" onclick="wordMode(\'\')">NO, BACK</button>'
-      :'<div class="cp-why" style="margin-top:14px;text-align:right"><span style="text-decoration:underline;cursor:pointer" onclick="wordMode(\'np\')">I slipped</span></div>';
-    try{var ps=window.protSummary?protSummary():null;if(ps&&ps.done<ps.total)h+='<div class="cp-why" style="margin-top:14px"><span style="text-decoration:underline;cursor:pointer;color:var(--lime)" onclick="wordLock()">Protection: '+ps.done+' of '+ps.total+' done. Finish the setup</span></div>';}catch(e){}
-    h+='<div class="w-lab">From your book</div><div class="w-line">'+E(line())+'</div>';
-    el.innerHTML=h;
+    h+='<div class="v-sec"><div class="v-lab">Phone</div>';
+    if(!st.open.length)h+='<div class="v-done">Everything done. Your apps are open.</div>';
+    else{h+='<div class="v-note">Your apps open when these are done: '+E(st.open.join(', '))+'.</div>';
+      if(b&&b.lock&&!d.run){if(b.on){var u=new Date(b.until);h+='<div class="v-note lime">Break until '+pad(u.getHours())+':'+pad(u.getMinutes())+'.</div><button class="v-btn ghost" onclick="lockBreakEnd();setTimeout(wordRender,300)">BACK TO WORK</button>';}
+        else h+='<button class="v-btn ghost"'+(b.left?'':' disabled style="opacity:.35"')+' onclick="lockBreak();setTimeout(wordRender,300)">'+(b.left?'5 MINUTE BREAK ('+b.left+' LEFT)':'NO BREAKS LEFT TODAY')+'</button>';}}
+    h+='</div>';
+    /* evening */
+    h+='<div class="v-sec"><div class="v-lab">Evening<em onclick="wordMode(\'pm\')">edit</em></div>';
+    if(mode==='pm')h+='<div class="v-note">One item per line.</div><textarea id="lPm" class="v-in v-ta">'+E(listPM().join('\n'))+'</textarea><button class="v-btn" onclick="ladList(\'pm\')">SAVE</button><button class="v-btn ghost" onclick="wordMode(\'\')">CANCEL</button>';
+    else listPM().forEach(function(x,i){h+=row(d['p'+i],x,"ladTick('p"+i+"')");});
+    h+='</div>';
+    if(msg)h+='<div class="v-note red">'+E(msg)+'</div>';
+    /* week */
+    h+='<div class="v-week">'+[6,5,4,3,2,1,0].map(function(i){var k=back(i),x=get('ladder_check_'+k,null),dd=new Date();dd.setDate(dd.getDate()-i);var c='';if(x){var L=get('ladder_list_am',['a','b','c']),all=!!x.up&&dwMin(k)>=(x.tgt||t);for(var j=0;j<L.length;j++)if(!x['a'+j])all=false;c=all?'ok':(i>0?'no':'');}return '<div><i class="'+c+'"></i><span>'+'SMTWTFS'[dd.getDay()]+'</span></div>';}).join('')+'</div>';
+    h+='<div class="v-quote">'+E(line())+'</div>';
+    try{var ps=window.protSummary?protSummary():null;if(ps&&ps.done<ps.total)h+='<div class="v-note" style="text-align:center"><span class="v-link" onclick="wordLock()">Protection '+ps.done+' of '+ps.total+'. Finish the setup</span></div>';}catch(e){}
+    var sg=null;G.forEach(function(g,i){if(g.type==='streak'&&!sg)sg=i;});
+    if(sg!==null)h+=mode==='slip'?'<div class="v-note" style="text-align:center">Be honest. Did you slip on '+E(G[sg].name)+'?</div><button class="v-btn ghost red" onclick="ladSlip('+sg+')">YES, START AGAIN FROM 0</button><button class="v-btn ghost" onclick="wordMode(\'\')">NO</button>'
+      :'<div class="v-note" style="text-align:center"><span class="v-link dim" onclick="wordMode(\'slip\')">I slipped</span></div>';
+    el.innerHTML=h;focus();
   };
+  /* full screen clock while deep work runs */
+  function focus(){var f=document.getElementById('dwFocus');if(!f){f=document.createElement('div');f.id='dwFocus';document.body.appendChild(f);}
+    var d=day();if(!d.run){f.classList.remove('on');return;}
+    f.innerHTML='<div class="f-lab">Deep work</div><div class="f-big" id="fBig">'+clock(dwMs())+'</div><div class="f-sub" id="fSub">'+dwMin()+' of '+target()+' minutes</div><div class="f-line">'+E(line())+'</div><button class="v-btn ghost" onclick="ladDw(false)">STOP</button>';
+    f.classList.add('on');}
+  setInterval(function(){if(!dwRun())return;var a=document.getElementById('fBig'),b=document.getElementById('dwBig'),c=document.getElementById('fSub'),s=clock(dwMs());if(a)a.textContent=s;if(b)b.textContent=s;if(c)c.textContent=dwMin()+' of '+target()+' minutes';},1000);
   window.wordMode=function(x){mode=x;msg='';wordRender();};
   window.ladTick=function(id){var d=day(),nowM=new Date().getHours()*60+new Date().getMinutes();
     if(id==='up'){if(d.up)return;if(nowM>wake()+30){msg='Too late for today. Up at '+hm(wake())+' tomorrow.';wordRender();return;}}
     else if(d[id]){d[id]=false;setDay(d);wordRender();return;}
     d[id]=true;d.tgt=target();setDay(d);msg='';buzz('light');wordRender();};
-  window.ladDw=function(on){var d=day();if(on&&!d.run){d.run=Date.now();}else if(!on&&d.run){d.dw=(+d.dw||0)+(Date.now()-d.run)/60000;d.run=0;}d.tgt=target();setDay(d);buzz('medium');wordRender();};
-  window.ladGoals=function(){put('ladder_goals4',{money:val('gMoney'),house:val('gHouse'),girl:val('gGirl')});mode='';buzz('medium');wordRender();};
-  /* earlier wake time: at once. Later: from tomorrow, so you can not move it to escape today */
+  window.ladDw=function(on){var d=day();
+    if(on&&!d.run){try{if(window.lockBreakState&&lockBreakState().on)lockBreakEnd();}catch(e){}d.run=Date.now();d.tgt=target();setDay(d);buzz('heavy');
+      try{var el=dwMs(),left=Math.max(60000,target()*60000-el);if(window.liveRaw)liveRaw('Deep work',Date.now()-el,Date.now()+left);}catch(e){}}
+    else if(!on&&d.run){d.dw=(+d.dw||0)+(Date.now()-d.run)/60000;d.run=0;setDay(d);buzz('medium');try{if(window.liveEnd)liveEnd();}catch(e){}}
+    wordRender();try{if(window.refreshTiles)refreshTiles();}catch(e){}};
+  window.ladGoalAdd=function(){var G=goals();G.push({name:'',text:'',type:'text'});put('ladder_goals_v2',G);wordRender();};
+  window.ladGoals=function(){var G=goals(),out=[];G.forEach(function(g,i){var n=val('gN'+i);if(!n)return;var s=document.getElementById('gS'+i),isS=!!(s&&s.checked);out.push({name:n,text:val('gT'+i),type:isS?'streak':'text',start:isS?(g.start||key()):null,rec:g.rec||0});});put('ladder_goals_v2',out);mode='';buzz('medium');wordRender();};
+  window.ladList=function(k){var v=(document.getElementById(k==='am'?'lAm':'lPm')||{}).value||'',L=v.split('\n').map(function(x){return x.trim();}).filter(Boolean).slice(0,6);if(!L.length)return;put(k==='am'?'ladder_list_am':'ladder_list_pm',L);mode='';wordRender();};
   window.ladWake=function(){var v=val('wWake'),p=v.match(/^(\d{1,2}):(\d{2})$/);if(!p)return;var m=(+p[1])*60+(+p[2]);if(m<=wake()){put('ladder_wake',m);put('ladder_wake_next',null);}else put('ladder_wake_next',{m:m,at:back(-1)});mode='';wordRender();};
-  (function(){var n=get('ladder_wake_next',null);if(n&&n.at<=key()){put('ladder_wake',n.m);put('ladder_wake_next',null);}})();
-  window.ladNp=function(){put('ladder_np_start',key());mode='';buzz('heavy');wordRender();};
+  window.ladSlip=function(i){var G=goals(),g=G[i];if(!g)return;g.rec=Math.max(g.rec||0,streak(g));g.start=key();put('ladder_goals_v2',G);mode='';buzz('heavy');wordRender();};
   window.wordLock=function(){try{openPanel('pg-lock');}catch(e){}};
-  var g=window.goTo;window.goTo=function(id){if(id==='s-morning'||id==='s-goals'||id==='s-mirror'||id==='s-ladder')id='s-word';var r=g.apply(this,[id]);if(id==='s-word')wordRender();return r;};
-  var dk0=key();setInterval(function(){if(key()!==dk0){dk0=key();mode='';}if(window.curScreen==='s-word'&&!mode){var d=day();if(d.run){var e=document.getElementById('dwNow');if(e){wordRender();}}}},20000);
+  var gt=window.goTo;window.goTo=function(id){if(id==='s-morning'||id==='s-goals'||id==='s-mirror'||id==='s-ladder')id='s-word';var r=gt.apply(this,[id]);if(id==='s-word')wordRender();return r;};
+  var dk0=key();setInterval(function(){if(key()!==dk0){dk0=key();mode='';if(window.curScreen==='s-word')wordRender();}},60000);
   var bOn=false;setInterval(function(){var o=false;try{o=!!(window.lockBreakState&&lockBreakState().on);}catch(e){}if(o!==bOn){bOn=o;if(window.curScreen==='s-word'&&!mode)wordRender();}},5000);
+  var css=document.createElement('style');css.textContent="#s-word{background:radial-gradient(130% 70% at 50% -10%,#1b1e14 0%,#111210 45%,#0c0c0c 100%)!important}\n#s-word .inner>.lbig{display:none}\n#s-word,#s-word *,#dwFocus,#dwFocus *{font-family:-apple-system,BlinkMacSystemFont,\"SF Pro Text\",\"Inter\",\"Helvetica Neue\",Arial,sans-serif!important}\n#wordBox{padding-bottom:40px}\n.v-top{margin:6px 0 30px}\n.v-brand{font-size:.72rem;font-weight:700;letter-spacing:.32em;color:var(--lime)}\n.v-date{font-size:1.9rem;font-weight:600;letter-spacing:-.02em;color:#f4f2ec;margin-top:6px}\n.v-sec{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);border-radius:22px;padding:20px 20px 16px;margin-bottom:16px}\n.v-lab{display:flex;justify-content:space-between;align-items:baseline;font-size:.8rem;font-weight:600;color:rgba(244,242,236,.5);margin-bottom:14px}\n.v-lab em{font-style:normal;font-weight:500;color:rgba(244,242,236,.38);font-size:.75rem;cursor:pointer}\n.v-goals{display:grid;grid-template-columns:1fr 1fr;gap:10px}\n.v-goal{background:rgba(255,255,255,.03);border-radius:16px;padding:14px}\n.v-gn{font-size:.72rem;font-weight:600;color:rgba(244,242,236,.45);margin-bottom:8px}\n.v-txt{font-size:.92rem;line-height:1.35;color:#f4f2ec}\n.v-num{font-size:2rem;font-weight:600;letter-spacing:-.03em;color:var(--lime);line-height:1}\n.v-num small{font-size:.85rem;font-weight:500;color:rgba(244,242,236,.5)}\n.v-sub{font-size:.8rem;color:rgba(244,242,236,.45);margin-top:6px}\n.v-dw{text-align:center;padding:6px 0 4px}\n.v-big{font-size:3.6rem;font-weight:300;letter-spacing:-.03em;color:#f4f2ec;font-variant-numeric:tabular-nums;line-height:1}\n.v-bar{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin:16px 0 18px;overflow:hidden}\n.v-bar i{display:block;height:100%;background:var(--lime);border-radius:2px}\n.v-row{display:flex;align-items:center;gap:14px;padding:13px 2px;cursor:pointer}\n.v-row+.v-row{border-top:1px solid rgba(255,255,255,.05)}\n.v-row i{width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(244,242,236,.25);flex:none;transition:all .2s}\n.v-row.ok i{background:var(--lime);border-color:var(--lime);box-shadow:0 0 14px rgba(212,240,0,.25)}\n.v-row.no i{border-color:rgba(255,90,90,.7)}\n.v-row span{flex:1;font-size:1rem;color:#f4f2ec}\n.v-row.ok span{color:rgba(244,242,236,.4)}\n.v-row em{font-style:normal;font-size:.75rem;color:rgba(244,242,236,.38)}\n.v-btn{display:block;width:100%;border:0;border-radius:16px;padding:15px;margin-top:10px;background:var(--lime);color:#0b0b0b;font-size:.95rem;font-weight:700;letter-spacing:.04em;cursor:pointer}\n.v-btn.ghost{background:rgba(255,255,255,.06);color:#f4f2ec;font-weight:600}\n.v-btn.red{color:#ff6b6b}\n.v-note{font-size:.88rem;line-height:1.5;color:rgba(244,242,236,.55);margin:2px 0 6px}\n.v-note.red{color:#ff6b6b}.v-note.lime{color:var(--lime)}\n.v-done{font-size:1rem;font-weight:600;color:var(--lime)}\n.v-in{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:12px;color:#f4f2ec;font-size:1rem;padding:12px;margin:6px 0;outline:none;box-sizing:border-box}\n.v-in.sm{font-size:.88rem}.v-ta{min-height:110px;resize:none;line-height:1.5}\n.v-edit{padding:8px 0 10px;border-bottom:1px solid rgba(255,255,255,.05)}\n.v-chk{display:flex;gap:8px;align-items:center;font-size:.8rem;color:rgba(244,242,236,.55)}\n.v-week{display:flex;justify-content:space-between;margin:26px 6px 0}\n.v-week div{display:flex;flex-direction:column;align-items:center;gap:8px}\n.v-week i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.1)}\n.v-week i.ok{background:var(--lime)}.v-week i.no{background:rgba(255,90,90,.6)}\n.v-week span{font-size:.7rem;color:rgba(244,242,236,.35)}\n.v-quote{font-size:1.05rem;line-height:1.5;color:rgba(244,242,236,.8);text-align:center;margin:30px 10px 18px;font-weight:400}\n.v-link{color:var(--lime);cursor:pointer;font-size:.82rem}.v-link.dim{color:rgba(244,242,236,.32)}\n#dwFocus{position:fixed;inset:0;z-index:9000;background:radial-gradient(120% 80% at 50% 30%,#171a12 0%,#0b0b0b 70%);display:none;flex-direction:column;align-items:center;justify-content:center;padding:40px 28px calc(40px + env(safe-area-inset-bottom))}\n#dwFocus.on{display:flex}\n#dwFocus .f-lab{font-size:.8rem;font-weight:700;letter-spacing:.3em;color:var(--lime);margin-bottom:22px;text-transform:uppercase}\n#dwFocus .f-big{font-size:clamp(4rem,22vw,7rem);font-weight:200;letter-spacing:-.04em;color:#f4f2ec;font-variant-numeric:tabular-nums;line-height:1}\n#dwFocus .f-sub{font-size:.95rem;color:rgba(244,242,236,.5);margin-top:16px}\n#dwFocus .f-line{font-size:1rem;color:rgba(244,242,236,.7);text-align:center;max-width:320px;line-height:1.5;margin:40px 0 46px}\n#dwFocus .v-btn{max-width:320px}\n#catchFab,#helpBtn{display:none!important}\n#nav{background:rgba(12,12,12,.92)!important;border-top:1px solid rgba(255,255,255,.06)!important}\n#nav .nb,#nav .nb.on{flex:1 1 0!important;background:transparent!important;border-radius:0!important}\n#nav .nb{color:rgba(244,242,236,.38)!important}#nav .nb.on{color:var(--lime)!important}\n#nav .nl{font-family:-apple-system,BlinkMacSystemFont,\"Inter\",sans-serif!important;text-transform:none!important;letter-spacing:0!important;font-weight:600!important}\n";document.head.appendChild(css);
   wordRender();
 })();
 </script>
